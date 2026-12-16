@@ -1,0 +1,6 @@
+# 动效引擎依赖（按 Python 版本自动适配，安装后记录实际版本）
+numpy>=1.26,<3
+opencv-python-headless==4.11.0.86
+pillow>=10.4,<12
+scipy>=1.11,<2
+edge-tts>=7.4,<8

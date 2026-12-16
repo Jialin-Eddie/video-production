@@ -1,0 +1,86 @@
+{
+  "items": [
+    {
+      "id": "2tian",
+      "file": "2tian.png",
+      "kind": "text3d",
+      "tags": [
+        "metal",
+        "number"
+      ],
+      "license": "generated"
+    },
+    {
+      "id": "6xiaoshi",
+      "file": "6xiaoshi.png",
+      "kind": "text3d",
+      "tags": [
+        "metal",
+        "hours"
+      ],
+      "license": "generated"
+    },
+    {
+      "id": "bg_office",
+      "file": "bg_office.jpg",
+      "kind": "broll",
+      "tags": [
+        "office",
+        "night"
+      ],
+      "license": "generated"
+    },
+    {
+      "id": "bg_keyboard",
+      "file": "bg_keyboard.jpg",
+      "kind": "broll",
+      "tags": [
+        "keyboard",
+        "closeup"
+      ],
+      "license": "generated"
+    },
+    {
+      "id": "ui_prompt",
+      "file": "ui_prompt.png",
+      "kind": "ui",
+      "tags": [
+        "prompt",
+        "demo"
+      ],
+      "license": "generated"
+    },
+    {
+      "id": "ui_result",
+      "file": "ui_result.png",
+      "kind": "ui",
+      "tags": [
+        "table",
+        "result"
+      ],
+      "license": "generated"
+    },
+    {
+      "id": "bg_desk",
+      "file": "bg_desk.jpg",
+      "kind": "broll",
+      "tags": [
+        "desk",
+        "report",
+        "night"
+      ],
+      "license": "generated"
+    },
+    {
+      "id": "ui_mobile",
+      "file": "ui_mobile.jpg",
+      "kind": "ui",
+      "tags": [
+        "mobile",
+        "portrait",
+        "click"
+      ],
+      "license": "generated"
+    }
+  ]
+}

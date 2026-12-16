@@ -1,0 +1,7 @@
+{
+  "size": [1280, 720], "fps": 30, "out": "smoke.mp4", "frames_dir": "_frames_s",
+  "clips": [
+    {"type": "text3d", "dur": 1.4, "src": "assets/2tian.png", "size": 0.55, "sub": "冒烟测试", "sfx": "whoosh"},
+    {"type": "counter", "dur": 1.4, "from": 10, "to": 0, "unit": "份", "sub": "环境可用"}
+  ]
+}

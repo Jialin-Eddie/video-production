@@ -1,0 +1,15 @@
+{
+  "outdir": "batch_out",
+  "defaults": {"size": [1920, 1080], "fps": 30, "crf": 20},
+  "episodes": [
+    {
+      "id": "ep01_测试",
+      "clips": [
+        {"type": "text3d", "dur": 3.0, "src": "lib:2tian", "size": 0.60,
+         "ease": "outElastic", "sub": "一条片，要熬六小时"},
+        {"type": "counter", "dur": 2.6, "from": 30, "to": 0, "unit": "小时",
+         "count_dur": 1.8, "sub": "压进一个下午", "fade_out": true}
+      ]
+    }
+  ]
+}

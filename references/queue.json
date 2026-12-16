@@ -1,0 +1,1 @@
+{"defaults":{"size":[960,540],"fps":24},"episodes":[{"id":"quarter","clips":[{"type":"chart","dur":4,"title":"季度增速（%）","source":"模拟数据","labels":["一季度","二季度","三季度"],"values":[1.2,1.4,1.1],"events":[{"at":1.6,"focus":1,"sub":"二季度最高"}]}]}]}

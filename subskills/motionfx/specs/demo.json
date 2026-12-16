@@ -1,0 +1,23 @@
+{
+  "size": [1920, 1080],
+  "fps": 30,
+  "out": "demo_out.mp4",
+  "frames_dir": "_frames",
+  "clips": [
+    {"type": "text3d", "dur": 2.8, "src": "assets/2tian.png", "size": 0.62,
+     "sub": "两天，才能做完一份行业深度报告", "sfx": "whoosh"},
+    {"type": "glitch", "dur": 2.4, "src": "assets/bg_keyboard.jpg", "burst": 1.1,
+     "sub": "以前这种活，全压在一个人身上", "sfx": "glitch"},
+    {"type": "panel", "dur": 3.4, "src": "assets/ui_result.png", "width": 0.38,
+     "yaw_from": -17, "yaw_to": -4, "reflect": true, "motion_blur": true,
+     "sub": "现在把它丢进工作台，一句话就行", "sfx": "whoosh"},
+    {"type": "cards", "dur": 3.0, "title": "一句话，两件事",
+     "cards": [{"label": "扒财报", "icon": "doc"}, {"label": "整数据", "icon": "chart"}],
+     "sub": "扒财报，整数据，全都交给它", "sfx": "pop"},
+    {"type": "chart", "dur": 2.8, "title": "整理耗时（小时）", "values": [30, 12, 2],
+     "labels": ["手动", "半自动", "工作台"], "sub": "同样的活，现在压进一个下午"},
+    {"type": "counter", "dur": 2.4, "from": 30, "to": 0, "unit": "份年报",
+     "sub": "两天  →  一个下午", "sfx": "tickseq", "chime": true, "chime_at": 2.2,
+     "fade_out": true}
+  ]
+}

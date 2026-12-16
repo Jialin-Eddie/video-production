@@ -1,0 +1,39 @@
+{
+  "size": [
+    1920,
+    1080
+  ],
+  "fps": 30,
+  "out": "interact_out.mp4",
+  "frames_dir": "_frames_i",
+  "clips": [
+    {
+      "type": "text3d",
+      "dur": 2.2,
+      "src": "assets/2tian.png",
+      "size": 0.62,
+      "sub": "两天，才能做完一份行业深度报告",
+      "sfx": "whoosh"
+    },
+    {
+      "type": "demo_click",
+      "dur": 4.6,
+      "src": "assets/ui_prompt.png",
+      "width": 0.46,
+      "hotspot": [
+        0.886,
+        0.615
+      ],
+      "cursor_from": [
+        0.52,
+        1.02
+      ],
+      "move_start": 0.45,
+      "move_dur": 1.2,
+      "click_at": 2.2,
+      "sub": "点一下发送，剩下的它自己跑",
+      "sfx": "pop",
+      "y": 0.47
+    }
+  ]
+}
