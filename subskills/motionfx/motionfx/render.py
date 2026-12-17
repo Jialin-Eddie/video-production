@@ -4,7 +4,7 @@ import numpy as np, cv2
 import multiprocessing as mp
 from .core import Ctx, subtitle, label_badge, imwrite_safe
 from .effects import EFFECTS
-from .editorial import state, caption
+from .editorial import state, caption, feature, THEMES
 import tempfile
 from . import sfx as SFX
 
@@ -23,15 +23,20 @@ def frame_image(ctx, spec, t_global):
     """渲染某一时刻的完整画面（含运动模糊、字幕、淡出）。确定性：只依赖 t。"""
     clip, t = clip_at(spec, t_global)
     clip = state(clip,t)
-    fn = EFFECTS[clip["type"]]
+    kind=clip["type"]
+    if "theme" not in clip and "theme" in spec:clip["theme"]=spec["theme"]
+    designed=kind in ("typing","counter") and clip.get("theme") in THEMES
+    fn = feature if designed else EFFECTS[kind]
     img = fn(ctx, t, clip)
     if clip.get("motion_blur"):
         prev = fn(ctx, max(0.0, t - 0.5 / ctx.fps), clip)
         img = img * 0.78 + prev * 0.22
-    if clip.get("label") and clip["type"]!="chart":
+    if clip.get("label") and clip["type"]!="chart" and not designed:
         label_badge(ctx, img, clip, t)
     if clip.get("sub"):
-        caption(ctx, img, clip["sub"], clip.get("sub_size"),clip["type"]=="chart")
+        if designed or (kind=="chart" and clip.get("theme")!="classic"):
+            caption(ctx,img,clip["sub"],clip.get("sub_size"),True,THEMES[clip.get("theme","light")][1])
+        else:caption(ctx,img,clip["sub"],clip.get("sub_size"),kind=="chart")
     if clip.get("fade_out"):
         img = img * min(1., max(0.0, 1 - (t - (clip["dur"] - 0.8)) / 0.8))
     return img

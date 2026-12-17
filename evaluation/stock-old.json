@@ -1,0 +1,17 @@
+{
+  "size": [640, 800], "fps": 24, "audio": false,
+  "clips": [{
+    "type": "chart", "dur": 8,
+    "title": "仓库各阶段库存量（件）",
+    "source": "模拟数据",
+    "values": [360, 405, 333],
+    "labels": ["期初", "入库后", "出库后"],
+    "delta_unit": " 件",
+    "focus": 0, "sub": "库存为什么少了 27 件？",
+    "events": [
+      {"at": 2, "focus": 1, "compare": 0, "sub": "先入库 45 件，库存增至 405 件"},
+      {"at": 4, "focus": 2, "compare": 1, "sub": "再出库 72 件，还剩 333 件"},
+      {"at": 6, "focus": 2, "compare": 0, "sub": "出库比入库多 72 − 45 = 27 件"}
+    ]
+  }]
+}

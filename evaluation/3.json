@@ -1,0 +1,57 @@
+{
+  "size": [
+    960,
+    540
+  ],
+  "fps": 24,
+  "audio": false,
+  "clips": [
+    {
+      "type": "chart",
+      "theme": "dark",
+      "dur": 8,
+      "title": "利润变动（万元）",
+      "labels": [
+        "期初",
+        "增收",
+        "增支",
+        "期末"
+      ],
+      "values": [
+        100,
+        28,
+        -13,
+        115
+      ],
+      "source": "模拟数据",
+      "delta_unit": "万元",
+      "events": [
+        {
+          "at": 0,
+          "focus": 0,
+          "compare": null,
+          "sub": "期初利润为 100 万元"
+        },
+        {
+          "at": 2,
+          "focus": 1,
+          "compare": null,
+          "sub": "收入增加 28 万元"
+        },
+        {
+          "at": 4,
+          "focus": 2,
+          "compare": null,
+          "sub": "支出也增加了 13 万元"
+        },
+        {
+          "at": 6,
+          "focus": 3,
+          "compare": 0,
+          "sub": "最终利润只增加了 15 万元"
+        }
+      ],
+      "explain": "bridge"
+    }
+  ]
+}

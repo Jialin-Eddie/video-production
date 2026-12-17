@@ -1,6 +1,6 @@
 interface:
   display_name: 视频动效与数据叙事
-  short_description: 拆分参考视频，按旁白节奏生成带精确数据图表和字幕的横竖版短片
+  short_description: 为中文数据短片设计明暗主题、分镜与动态标注，输出横竖版视频
   default_prompt: 用 $video-production 把我的数据和旁白做成带字幕的动态图表短片。
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg

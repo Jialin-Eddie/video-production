@@ -1,0 +1,59 @@
+{
+  "size": [
+    540,
+    960
+  ],
+  "fps": 24,
+  "audio": false,
+  "clips": [
+    {
+      "type": "chart",
+      "theme": "dark",
+      "dur": 8,
+      "title": "线路准点率（%）",
+      "labels": [
+        "东环",
+        "南站",
+        "西城",
+        "北区",
+        "机场"
+      ],
+      "values": [
+        91.3,
+        94.7,
+        90.8,
+        96.2,
+        93.5
+      ],
+      "source": "模拟数据",
+      "delta_unit": "个百分点",
+      "events": [
+        {
+          "at": 0,
+          "focus": 0,
+          "compare": null,
+          "sub": "先看东环的准点率"
+        },
+        {
+          "at": 2,
+          "focus": 3,
+          "compare": 0,
+          "sub": "北区比东环高多少？"
+        },
+        {
+          "at": 4,
+          "focus": 3,
+          "compare": 0,
+          "sub": "差距是 4.9 个百分点"
+        },
+        {
+          "at": 6,
+          "focus": 3,
+          "compare": 0,
+          "sub": "北区准点率最高"
+        }
+      ],
+      "explain": "gap"
+    }
+  ]
+}

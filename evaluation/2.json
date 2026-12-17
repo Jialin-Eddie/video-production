@@ -1,0 +1,58 @@
+{
+  "size": [
+    960,
+    540
+  ],
+  "fps": 24,
+  "audio": false,
+  "clips": [
+    {
+      "type": "chart",
+      "theme": "light",
+      "dur": 8,
+      "title": "制作一份报告（分钟）",
+      "labels": [
+        "手工",
+        "自动"
+      ],
+      "values": [
+        48,
+        16
+      ],
+      "source": "模拟数据",
+      "delta_unit": "分钟",
+      "events": [
+        {
+          "at": 0,
+          "focus": 0,
+          "compare": null,
+          "sub": "手工做一份需要 48 分钟"
+        },
+        {
+          "at": 2,
+          "focus": 1,
+          "compare": 0,
+          "sub": "自动生成只用 16 分钟"
+        },
+        {
+          "at": 4,
+          "focus": 1,
+          "compare": 0,
+          "sub": "每份节省 32 分钟"
+        },
+        {
+          "at": 6,
+          "focus": 1,
+          "compare": 0,
+          "sub": "一个月 30 份，共省 16 小时"
+        }
+      ],
+      "explain": "scale",
+      "quantity": 30,
+      "divisor": 60,
+      "result_unit": "小时",
+      "period": "月",
+      "item": "份"
+    }
+  ]
+}

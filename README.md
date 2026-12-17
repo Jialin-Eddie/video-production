@@ -1,8 +1,20 @@
-# Video Production · 2.0
+# Video Production · 2.1
 
 用 JSON 编排中文数据动画，生成带字幕和音效的 MP4。可作为 AI Agent 的 Skill 使用，也可以直接用 Python 和 FFmpeg 在本地运行。
 
 **[分镜示例](subskills/motionfx/specs/quarterly.json) · [参数说明](references/story.md) · [Agent 入口](SKILL.md) · [评测标准](tests/rubric.md)**
+
+## 2.1 新增视觉解释
+
+[完整评测与复跑指南](evaluation/) · [离线报告](evaluation/visual-review.html) · [新旧版对照视频](evaluation/visual-comparison.mp4) · [设计指南](references/design.md)
+
+| 要回答的问题 | 分镜示例 |
+|---|---|
+| 接近的数值相差多少？ | [差距标尺 gap](subskills/motionfx/specs/gap.json) |
+| 一次节省的时间如何折算成月度工时？ | [数量累计 scale](subskills/motionfx/specs/scale.json) |
+| 增减项如何形成期末结果？ | [变化桥接 bridge](subskills/motionfx/specs/bridge.json) |
+
+三道固定题的 AI 视觉评分从 56.7 提高到 87.5。可在评测目录查看评分锚点、分镜和画面。下方为 2.0 的季度图表示例，2.1 可在镜头中设置 `"theme": "classic"` 沿用旧样式。
 
 ![季度增速模拟数据。第二季度为 1.4%，比第一季度高 0.2 个百分点。](docs/quarterly.jpg)
 

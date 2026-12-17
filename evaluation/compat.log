@@ -1,0 +1,26 @@
+N1 {'ok': True, 'observed': "([30, 12, 2], ['季度增速（%）', '30', '一季度', '12', '二季度', '2', '三季度'])"}
+N2 {'ok': True, 'observed': "([1.2, 1.4, 1.1], ['季度增速（%）', '1.2', '一季度', '1.4', '二季度', '1.1', '三季度'])"}
+N3 {'ok': True, 'observed': "([0, 0, 0], ['季度增速（%）', '0', '一季度', '0', '二季度', '0', '三季度'])"}
+N4 {'ok': True, 'observed': "([-2, -5, -1], ['季度增速（%）', '-2', '一季度', '-5', '二季度', '-1', '三季度', ('center_column_pixels', [90])])"}
+N5 {'ok': True, 'observed': "([-4, 0, 6], ['季度增速（%）', '-4', '一季度', '0', '二季度', '6', '三季度'])"}
+N6 {'ok': True, 'observed': "([1.25, 1.45, 1.15], ['季度增速（%）', '1.25', '一季度', '1.45', '二季度', '1.15', '三季度'])"}
+L1 {'ok': True, 'observed': '(0.275, 0.852, 0.725, 0.904)'}
+L2 {'ok': True, 'observed': '(0.085, 0.864, 0.913, 0.894)'}
+L3 {'ok': True, 'observed': '(0.091, 0.852, 0.906, 0.905)'}
+L4 {'ok': True, 'observed': '(0.081, 0.856, 0.919, 0.9)'}
+F1 {'ok': True, 'observed': '0.06432291666666666'}
+F2 {'ok': True, 'observed': '[0.0, 0.02961371527777778]'}
+F3 {'ok': True, 'observed': '[0.0, 0.006037326388888889]'}
+T1 {'ok': True, 'observed': '([20], [20.0])'}
+T2 {'ok': True, 'observed': '([1, 2, 3, 4, 4, 3, 2, 1], [1.0, 2, 3, 4, 4, 3, 2, 1])'}
+T3 {'ok': True, 'observed': '([0.75, 1.25], [0.75, 1.25])'}
+B1 {'ok': True, 'observed': '(2.0, True)'}
+B2 {'ok': True, 'observed': '(1.0, True)'}
+B3 {'ok': True, 'observed': '1'}
+B4 {'ok': True, 'observed': '1.0'}
+B5 {'ok': True, 'observed': '(1.0, False)'}
+B6 {'ok': True, 'observed': '2'}
+R1 {'ok': True, 'observed': '71effb8a41c89719a49957bbffc8166ae9c412672b976cef290b293af6b94b3e'}
+R2 {'ok': True, 'observed': '4dd7b344b79f16ce5c6f5eefcf44848bedf0218a9a3d6a274286810e0da2d711'}
+R3 {'ok': True, 'observed': 'bc622328af443aa88fd9b797699f2299182ac4d54d74df26ccb6e31be61b6348'}
+passes 25 25

@@ -1,0 +1,7 @@
+{
+ "size":[960,540],"fps":24,
+ "clips":[
+ {"type":"typing","theme":"dark","kicker":"01   /   效率观察","text":"时间，省在哪里？","sub":"同一份报告，三种工作方式","cps":0.12,"dur":3,"sfx":"tickseq"},
+ {"type":"chart","theme":"light","kicker":"02   /   单份耗时","title":"报告制作（分钟）","source":"模拟数据","labels":["手工整理","套用模板","自动生成"],"values":[48,30,16],"intro":"先看手工整理","delta_unit":"分钟","dur":6,"sub":"手工整理需要 48 分钟","events":[{"at":1.65,"focus":1,"compare":0,"sub":"套用模板能省 18 分钟"},{"at":3.9,"focus":2,"compare":0,"sub":"自动生成能省 32 分钟"}],"sfx":"pop"},
+ {"type":"counter","theme":"dark","kicker":"03   /   每月合计","title":"每月节省时间","source":"模拟数据","unit":"小时","from":0,"to":16,"count_dur":1.35,"sub":"每月 30 份，每份节省 32 分钟","dur":4,"sfx":"whoosh"}
+ ]}

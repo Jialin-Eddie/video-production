@@ -93,6 +93,7 @@ def main():
         d = os.path.join(outdir, ep["id"])
         os.makedirs(d, exist_ok=True)
         spec = build_spec(ep, defaults, d)
+        if "theme" in ep or "theme" in defaults:spec["theme"]=ep.get("theme",defaults.get("theme"))
         spec["audio"]=ep.get("audio",defaults.get("audio",True))
         for c in spec["clips"]:
             if c.get("src"):c["src"]=os.path.abspath(os.path.join(base,c["src"]))
