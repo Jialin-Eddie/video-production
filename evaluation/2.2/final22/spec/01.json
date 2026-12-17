@@ -1,0 +1,44 @@
+{
+  "size": [
+    960,
+    540
+  ],
+  "fps": 24,
+  "audio": false,
+  "theme": "light",
+  "clips": [
+    {
+      "type": "chart",
+      "dur": 4.5,
+      "title": "面团发酵时间（分钟）",
+      "labels": [
+        "低温",
+        "常温",
+        "恒温"
+      ],
+      "values": [
+        90,
+        60,
+        45
+      ],
+      "delta_unit": "分钟",
+      "source": "模拟数据",
+      "events": [
+        {
+          "at": 1.25,
+          "focus": 1,
+          "compare": 0,
+          "sub": "常温比低温快半小时"
+        },
+        {
+          "at": 2.875,
+          "focus": 2,
+          "compare": 0,
+          "sub": "恒温只需低温的一半时间"
+        }
+      ],
+      "intro": "同一批面团",
+      "kicker": "烘焙实验"
+    }
+  ]
+}

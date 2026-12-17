@@ -1,0 +1,34 @@
+{
+  "size": [
+    540,
+    960
+  ],
+  "fps": 24,
+  "audio": false,
+  "theme": "light",
+  "clips": [
+    {
+      "type": "typing",
+      "dur": 1.5,
+      "text": "还差几页？",
+      "kicker": "READ",
+      "cps": 0.09
+    },
+    {
+      "type": "counter",
+      "dur": 2.75,
+      "title": "未读页数",
+      "from": 1001,
+      "to": 0,
+      "unit": "页",
+      "count_dur": 1.8,
+      "sub": "读完最后一卷",
+      "source": "模拟数据"
+    },
+    {
+      "type": "slam_text",
+      "dur": 1,
+      "text": "完读"
+    }
+  ]
+}

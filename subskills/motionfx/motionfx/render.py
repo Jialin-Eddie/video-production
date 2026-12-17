@@ -27,6 +27,11 @@ def frame_image(ctx, spec, t_global):
     if "theme" not in clip and "theme" in spec:clip["theme"]=spec["theme"]
     designed=kind in ("typing","counter") and clip.get("theme") in THEMES
     fn = feature if designed else EFFECTS[kind]
+    if designed and clip.get("style")!="plain":
+        from .kinetic import plate as fn
+    if kind=="cards" and len(clip["cards"])==2 and clip.get("theme") in THEMES and clip.get("style")!="plain":
+        from .duet import cards as fn
+        designed=True
     img = fn(ctx, t, clip)
     if clip.get("motion_blur"):
         prev = fn(ctx, max(0.0, t - 0.5 / ctx.fps), clip)
@@ -37,6 +42,19 @@ def frame_image(ctx, spec, t_global):
         if designed or (kind=="chart" and clip.get("theme")!="classic"):
             caption(ctx,img,clip["sub"],clip.get("sub_size"),True,THEMES[clip.get("theme","light")][1])
         else:caption(ctx,img,clip["sub"],clip.get("sub_size"),kind=="chart")
+    # Keep the same moving registration mark across editorial cuts.
+    if len(spec["clips"])>1 and kind in ("typing","counter","chart") and clip.get("theme") in THEMES and clip.get("style")!="plain":
+        from .editorial import Page
+        paper=Page(ctx,clip)
+        paper.a=img
+        ratio=t_global/sum(row["dur"] for row in spec["clips"])
+        x=paper.left+(paper.right-paper.left)*ratio
+        y=.803*ctx.h
+        paper.line(paper.left,y,paper.right,y,paper.hair,4)
+        paper.line(paper.left,y,x,y,paper.accent,4)
+        for i in range(3):
+            a=x+i*.012*paper.u
+            paper.line(a,y,a+.007*paper.u,y-.018*paper.u,paper.accent,2)
     if clip.get("fade_out"):
         img = img * min(1., max(0.0, 1 - (t - (clip["dur"] - 0.8)) / 0.8))
     return img
@@ -60,7 +78,7 @@ def _init_worker(spec_path, base, w, h, fps):
     _SPEC_G = json.load(open(spec_path, encoding="utf-8"))
     _CTX_G = Ctx(w, h, fps, base=base)
     for clip in _SPEC_G["clips"]:
-        if clip["type"] == "cards":
+        if clip["type"] == "cards" and clip.get("theme",_SPEC_G.get("theme")) not in THEMES:
             EFFECTS["cards"](_CTX_G, 0.0, clip)
 
 def render(spec_path, out_mp4=None, workers=2, keep_frames=False):
@@ -70,7 +88,7 @@ def render(spec_path, out_mp4=None, workers=2, keep_frames=False):
     ctx = Ctx(w, h, fps, base=base)
     # 预热卡片等重资产（父进程生成一次，fork 后共享）
     for clip in spec["clips"]:
-        if clip["type"] == "cards":
+        if clip["type"] == "cards" and clip.get("theme",spec.get("theme")) not in THEMES:
             EFFECTS["cards"](ctx, 0.0, clip)
     total_dur = sum(c["dur"] for c in spec["clips"])
     N = int(round(total_dur * fps))

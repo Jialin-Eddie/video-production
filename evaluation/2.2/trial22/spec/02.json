@@ -1,0 +1,27 @@
+{
+  "size": [
+    960,
+    540
+  ],
+  "fps": 24,
+  "audio": false,
+  "theme": "light",
+  "clips": [
+    {
+      "type": "counter",
+      "dur": 3.5,
+      "title": "红队净胜分",
+      "from": 102,
+      "to": -9,
+      "unit": "分",
+      "count_dur": 2.25,
+      "sub": "蓝队追回 111 分",
+      "source": "模拟数据"
+    },
+    {
+      "type": "slam_text",
+      "dur": 1.25,
+      "text": "蓝队反超"
+    }
+  ]
+}

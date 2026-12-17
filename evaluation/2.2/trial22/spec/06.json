@@ -1,0 +1,49 @@
+{
+  "size": [
+    960,
+    540
+  ],
+  "fps": 24,
+  "audio": false,
+  "theme": "dark",
+  "clips": [
+    {
+      "type": "chart",
+      "title": "双人接力用时（秒）",
+      "dur": 3.75,
+      "labels": [
+        "预赛",
+        "半决赛",
+        "决赛"
+      ],
+      "values": [
+        62,
+        61,
+        57
+      ],
+      "delta_unit": "秒",
+      "source": "模拟数据",
+      "events": [
+        {
+          "at": 0,
+          "focus": 0,
+          "compare": null,
+          "sub": "预赛跑了 62 秒"
+        },
+        {
+          "at": 1.5,
+          "focus": 2,
+          "compare": 0,
+          "sub": "决赛快了 5 秒"
+        }
+      ]
+    },
+    {
+      "type": "typing",
+      "dur": 1.75,
+      "text": "首次跑进一分钟",
+      "kicker": "FINISH",
+      "cps": 0.09
+    }
+  ]
+}

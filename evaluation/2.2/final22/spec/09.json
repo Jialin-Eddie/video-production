@@ -1,0 +1,39 @@
+{
+  "size": [
+    960,
+    540
+  ],
+  "fps": 24,
+  "audio": false,
+  "theme": "light",
+  "clips": [
+    {
+      "type": "typing",
+      "dur": 2,
+      "text": "谁来决定下场演什么？",
+      "cps": 0.1,
+      "kicker": "剧场投票"
+    },
+    {
+      "type": "cards",
+      "dur": 2.75,
+      "title": "观众选戏",
+      "size": 0.54,
+      "y": 0.35,
+      "cards": [
+        {
+          "label": "剧目",
+          "icon": "doc",
+          "size": 0.54,
+          "y": 0.35
+        },
+        {
+          "label": "票数",
+          "icon": "chart",
+          "size": 0.54,
+          "y": 0.35
+        }
+      ]
+    }
+  ]
+}

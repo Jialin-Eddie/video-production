@@ -1,0 +1,39 @@
+{
+  "size": [
+    960,
+    540
+  ],
+  "fps": 24,
+  "audio": false,
+  "theme": "light",
+  "clips": [
+    {
+      "type": "scan_text",
+      "dur": 1.5,
+      "lines": [
+        {
+          "t": "CASE 09",
+          "y": 0.31,
+          "size": 0.075
+        },
+        {
+          "t": "消失的指纹",
+          "y": 0.54,
+          "size": 0.13
+        }
+      ]
+    },
+    {
+      "type": "typing",
+      "dur": 2.125,
+      "text": "最后碰过门把手的，\n是谁？",
+      "cps": 0.1,
+      "kicker": "现场记录"
+    },
+    {
+      "type": "slam_text",
+      "dur": 1.125,
+      "text": "是你"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "size": [
+    720,
+    900
+  ],
+  "fps": 24,
+  "audio": false,
+  "theme": "light",
+  "clips": [
+    {
+      "type": "typing",
+      "dur": 4,
+      "text": "如果把城市缩小一百倍，\n你还认得回家的路吗？",
+      "cps": 0.12,
+      "kicker": "模型展   /   1:100"
+    }
+  ]
+}

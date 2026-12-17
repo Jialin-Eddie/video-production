@@ -1,0 +1,58 @@
+{
+  "size": [
+    540,
+    960
+  ],
+  "fps": 24,
+  "audio": false,
+  "theme": "dark",
+  "clips": [
+    {
+      "type": "chart",
+      "title": "单箱分拣耗时（秒）",
+      "dur": 6,
+      "labels": [
+        "人工",
+        "机器"
+      ],
+      "values": [
+        75,
+        30
+      ],
+      "delta_unit": "秒",
+      "source": "模拟数据",
+      "events": [
+        {
+          "at": 0,
+          "focus": 0,
+          "compare": null,
+          "sub": "人工每箱用 75 秒"
+        },
+        {
+          "at": 1.5,
+          "focus": 1,
+          "compare": 0,
+          "sub": "机器每箱用 30 秒"
+        },
+        {
+          "at": 3,
+          "focus": 1,
+          "compare": 0,
+          "sub": "每箱省 45 秒"
+        },
+        {
+          "at": 4.5,
+          "focus": 1,
+          "compare": 0,
+          "sub": "每天 40 箱，省半小时"
+        }
+      ],
+      "explain": "scale",
+      "quantity": 40,
+      "divisor": 60,
+      "result_unit": "分钟",
+      "period": "日",
+      "item": "箱"
+    }
+  ]
+}

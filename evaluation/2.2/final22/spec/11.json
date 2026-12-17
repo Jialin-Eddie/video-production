@@ -1,0 +1,52 @@
+{
+  "size": [
+    720,
+    900
+  ],
+  "fps": 24,
+  "audio": false,
+  "theme": "dark",
+  "clips": [
+    {
+      "type": "slam_text",
+      "dur": 0.875,
+      "text": "开门"
+    },
+    {
+      "type": "chart",
+      "dur": 3.875,
+      "title": "书店每小时客流（人）",
+      "labels": [
+        "九点",
+        "十点",
+        "十一点",
+        "十二点",
+        "午后一时"
+      ],
+      "values": [
+        12,
+        26,
+        51,
+        38,
+        22
+      ],
+      "delta_unit": "人",
+      "source": "模拟数据",
+      "events": [
+        {
+          "at": 1,
+          "focus": 2,
+          "compare": null,
+          "sub": "十一点进店的人最多"
+        },
+        {
+          "at": 2.375,
+          "focus": 3,
+          "compare": 2,
+          "sub": "中午比十一点少 13 人"
+        }
+      ],
+      "kicker": "周日观察"
+    }
+  ]
+}

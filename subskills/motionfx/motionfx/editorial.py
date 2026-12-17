@@ -3,7 +3,7 @@ from decimal import Decimal
 import math
 import cv2
 import numpy as np
-from .core import blit, ease_out, clamp
+from .core import blit, ease_out, clamp, ease_io
 
 INK=(48,40,24)
 TEAL=(109,111,0)
@@ -176,7 +176,7 @@ def vertical(p,c,t,vals,labels,focus,fade,prior,strings):
     speed=min(1,c['dur']*.57/(.76+.115*(n-1)))
     for i,v in enumerate(vals):
         x=round(L+step*(i+.5))
-        prog=ease_out(clamp((t/speed-i*.115)/.76))
+        prog=ease_io(clamp((t/speed-i*.115)/.76))
         y=axis-round(v/span*(bot-top)*prog)
         half=round(min(step*.26,u*.105))
         amount=(1-fade)*(prior==i)+fade*(focus==i)
@@ -184,11 +184,13 @@ def vertical(p,c,t,vals,labels,focus,fade,prior,strings):
         if c.get('colors') and focus is None:col=tuple(c['colors'][i%len(c['colors'])])
         if axis!=y:
             cv2.rectangle(p.a,(x-half,y),(x+half,axis),col,-1)
+            fold(p,x-half,axis,x+half,y,col,prog)
             if abs(y-axis)>u*.018:
                 p.line(x-half,y,x+half,y,blend(col,p.ink,.18),2)
         textcolor=blend(p.ink,p.accent,amount)
         p.put(strings[i],.048+.022*amount,x,y+(-1 if v>=0 else 1)*u*.052,step*.957,
               textcolor,'center',clamp((prog-.65)/.35))
+        if amount:tab(p,x,h*.688,amount)
         p.put(labels[i],.04,x,h*.74,step*.957,blend(p.grey,p.accent,amount),'center')
     p.line(L,axis,R,axis,p.grey,1.35)
 
@@ -203,7 +205,7 @@ def ranked(p,c,t,vals,labels,focus,fade,prior,strings):
     for i,v in enumerate(vals):
         y=h*.33+(i+.5)*step
         k=(1-fade)*(prior==i)+fade*(focus==i)
-        prog=ease_out(clamp((t/min(1,c['dur']*.42)-i*.085)/.63))
+        prog=ease_io(clamp((t/min(1,c['dur']*.42)-i*.085)/.63))
         x=zero+(R-L)*v*prog/span
         thick=max(2,round(min(u*.021,step*.205)))
         color=blend(p.neutral,p.accent,k)
@@ -211,6 +213,8 @@ def ranked(p,c,t,vals,labels,focus,fade,prior,strings):
         p.line(L,y,R,y,p.hair,1)
         if round(x)!=round(zero):
             cv2.rectangle(p.a,(round(zero),round(y)-thick),(round(x),round(y)+thick),color,-1)
+            fold(p,zero,y-thick,x,y+thick,color,prog)
+        if k:tab(p,w*.765,y,k)
         p.put(labels[i],min(.042,step*.64/u),p.left,y,w*.23,blend(p.grey,p.accent,k))
         p.put(strings[i],min(.047+.018*k,step*.76/u),p.right,y,w*.20,blend(p.ink,p.accent,k),'right',prog)
 
@@ -228,7 +232,7 @@ def chart(ctx,t,c):
     for k in (focus,compare,prior):
         if k is not None and (not isinstance(k,int) or not 0<=k<n):raise ValueError('图表索引越界')
     if compare is not None and focus is None:raise ValueError('compare 需要 focus')
-    fade=ease_out(clamp((t-c.get('_at',-1))/.32))
+    fade=ease_io(clamp((t-c.get('_at',-1))/.36))
     p=Page(ctx,c)
     p.wide=p.wide and c.get('_split',False)
     p.header(c)
@@ -243,6 +247,9 @@ def chart(ctx,t,c):
         p.put(c.get('title'),.061,L,.227*h,.324*w)
         p.line(.393*w,h*.16,.393*w,h*.743)
     else:p.put(c.get('title'),.071,L,.173*h,R-L)
+    if wide:
+        from .kinetic import fan
+        fan(p,L+.072*u,.662*h,.065*u,clamp(t/.8),-math.pi/2,math.pi*(.5+1.32*fade))
     if compare is not None:
         delta=Decimal(str(vals[focus]))-Decimal(str(vals[compare]))
         unit=c.get('delta_unit','').strip()
@@ -309,3 +316,23 @@ def feature(ctx,t,c):
                 x=R-u*(.055*j+.027)
                 p.line(x-u*.029,h*.723,x,h*.643,blend(p.accent,p.bg,.22*j),13)
     return p.a.astype(np.float32)
+
+def fold(p,x0,y0,x1,y1,color,k=1):
+    """A diagonal fold grows *inside* the measured rectangle. Never alter its ends."""
+    l,r=sorted([round(x0),round(x1)])
+    t,b=sorted([round(y0),round(y1)])
+    if min(r-l,b-t)<4:return
+    size=min((r-l)*.68,(b-t)*.72,p.u*.054)*k
+    if size<2:return
+    corner=np.int32([[r-size,t],[r,t],[r,t+size]])
+    cv2.fillConvexPoly(p.a,corner,blend(color,p.bg,.53),cv2.LINE_AA)
+    p.line(r-size,t,r,t+size,blend(color,p.bg,.75))
+    for j in range(1,4):
+        d=size*(1+j*.32)
+        if d<min(r-l,b-t)-1:p.line(r-d,t+1,r-1,t+d,blend(color,p.bg,.32))
+
+def tab(p,x,y,amount):
+    for j in range(3):
+        left=x+(j-1)*.011*p.u
+        k=clamp(1.45*amount-j*.225)
+        p.line(left,y+.013*p.u*k,left+.009*p.u*k,y-.013*p.u*k,blend(p.hair,p.accent,k),2.6)

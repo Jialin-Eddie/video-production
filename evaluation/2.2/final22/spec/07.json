@@ -1,0 +1,23 @@
+{
+  "size": [
+    540,
+    960
+  ],
+  "fps": 24,
+  "audio": false,
+  "theme": "light",
+  "clips": [
+    {
+      "type": "counter",
+      "dur": 3.75,
+      "title": "拼图还剩多少块",
+      "unit": "块",
+      "count_dur": 2.5,
+      "sub": "已经拼好 975 块",
+      "kicker": "千片挑战",
+      "source": "模拟数据",
+      "from": 1000,
+      "to": 25
+    }
+  ]
+}

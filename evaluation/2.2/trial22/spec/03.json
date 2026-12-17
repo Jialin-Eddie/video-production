@@ -1,0 +1,37 @@
+{
+  "size": [
+    720,
+    720
+  ],
+  "fps": 24,
+  "audio": false,
+  "theme": "dark",
+  "clips": [
+    {
+      "type": "scan_text",
+      "dur": 3.75,
+      "lines": [
+        {
+          "t": "TAKE 03",
+          "y": 0.26,
+          "size": 0.055
+        },
+        {
+          "t": "先听鼓点",
+          "y": 0.45,
+          "size": 0.105
+        },
+        {
+          "t": "再进贝斯",
+          "y": 0.64,
+          "size": 0.105
+        }
+      ]
+    },
+    {
+      "type": "slam_text",
+      "dur": 1,
+      "text": "DROP"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "size": [
+    720,
+    720
+  ],
+  "fps": 24,
+  "audio": false,
+  "theme": "dark",
+  "clips": [
+    {
+      "type": "scan_text",
+      "dur": 1.75,
+      "lines": [
+        {
+          "t": "DEEP FREEZE",
+          "y": 0.32,
+          "size": 0.065
+        },
+        {
+          "t": "冰芯取样",
+          "y": 0.55,
+          "size": 0.12
+        }
+      ]
+    },
+    {
+      "type": "counter",
+      "dur": 2.75,
+      "title": "钻孔深度",
+      "unit": "米",
+      "count_dur": 1.5,
+      "sub": "相当于 1.2 公里",
+      "kicker": "极地科考",
+      "source": "模拟数据",
+      "from": 0,
+      "to": 1200
+    }
+  ]
+}

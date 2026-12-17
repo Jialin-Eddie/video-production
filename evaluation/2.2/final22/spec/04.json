@@ -1,0 +1,58 @@
+{
+  "size": [
+    960,
+    540
+  ],
+  "fps": 24,
+  "audio": false,
+  "theme": "dark",
+  "clips": [
+    {
+      "type": "chart",
+      "dur": 5,
+      "title": "每周洗印照片（秒／张）",
+      "labels": [
+        "单张",
+        "批量"
+      ],
+      "values": [
+        55,
+        25
+      ],
+      "delta_unit": "秒",
+      "source": "模拟数据",
+      "events": [
+        {
+          "at": 0,
+          "focus": 0,
+          "compare": null,
+          "sub": "逐张洗印要 55 秒"
+        },
+        {
+          "at": 1.25,
+          "focus": 1,
+          "compare": null,
+          "sub": "批量洗印平均每张 25 秒"
+        },
+        {
+          "at": 2.5,
+          "focus": 1,
+          "compare": null,
+          "sub": "每张节省 30 秒"
+        },
+        {
+          "at": 3.75,
+          "focus": 1,
+          "compare": null,
+          "sub": "每周洗 36 张，省 18 分钟"
+        }
+      ],
+      "explain": "scale",
+      "quantity": 36,
+      "item": "张",
+      "divisor": 60,
+      "result_unit": "分钟",
+      "period": "周"
+    }
+  ]
+}

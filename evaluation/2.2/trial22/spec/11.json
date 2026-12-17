@@ -1,0 +1,48 @@
+{
+  "size": [
+    960,
+    540
+  ],
+  "fps": 24,
+  "audio": false,
+  "theme": "light",
+  "clips": [
+    {
+      "type": "scan_text",
+      "dur": 2,
+      "lines": [
+        {
+          "t": "ROUND 2",
+          "y": 0.31,
+          "size": 0.075
+        },
+        {
+          "t": "复盘每一球",
+          "y": 0.56,
+          "size": 0.14
+        }
+      ]
+    },
+    {
+      "type": "cards",
+      "dur": 3,
+      "title": "教练的两份记录",
+      "size": 0.54,
+      "y": 0.35,
+      "cards": [
+        {
+          "label": "球谱",
+          "icon": "doc",
+          "size": 0.54,
+          "y": 0.35
+        },
+        {
+          "label": "落点",
+          "icon": "chart",
+          "size": 0.54,
+          "y": 0.35
+        }
+      ]
+    }
+  ]
+}

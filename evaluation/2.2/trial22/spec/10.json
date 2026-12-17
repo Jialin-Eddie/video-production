@@ -1,0 +1,43 @@
+{
+  "size": [
+    640,
+    800
+  ],
+  "fps": 24,
+  "audio": false,
+  "theme": "dark",
+  "clips": [
+    {
+      "type": "slam_text",
+      "dur": 1.25,
+      "text": "加速"
+    },
+    {
+      "type": "scan_text",
+      "dur": 2.75,
+      "lines": [
+        {
+          "t": "BPM",
+          "y": 0.34,
+          "size": 0.068
+        },
+        {
+          "t": "节拍训练",
+          "y": 0.54,
+          "size": 0.11
+        }
+      ]
+    },
+    {
+      "type": "counter",
+      "dur": 2,
+      "title": "节拍器速度",
+      "from": 95,
+      "to": 120,
+      "unit": "BPM",
+      "count_dur": 0.95,
+      "sub": "每分钟多 25 拍",
+      "source": "模拟数据"
+    }
+  ]
+}

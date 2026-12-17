@@ -1,0 +1,60 @@
+{
+  "size": [
+    720,
+    720
+  ],
+  "fps": 24,
+  "audio": false,
+  "theme": "light",
+  "clips": [
+    {
+      "type": "chart",
+      "title": "十环命中率（%）",
+      "dur": 6,
+      "labels": [
+        "甲组",
+        "乙组",
+        "丙组"
+      ],
+      "values": [
+        87.6,
+        88.1,
+        87.9
+      ],
+      "delta_unit": "个百分点",
+      "source": "模拟数据",
+      "events": [
+        {
+          "at": 0,
+          "focus": 0,
+          "compare": null,
+          "sub": "甲组命中率为 87.6%"
+        },
+        {
+          "at": 1.5,
+          "focus": 1,
+          "compare": 0,
+          "sub": "乙组略高"
+        },
+        {
+          "at": 3,
+          "focus": 1,
+          "compare": 0,
+          "sub": "两组相差 0.5 个百分点"
+        },
+        {
+          "at": 4.5,
+          "focus": 1,
+          "compare": 0,
+          "sub": "丙组落在两者之间"
+        }
+      ],
+      "explain": "gap",
+      "pair": [
+        0,
+        1
+      ],
+      "value_unit": "%"
+    }
+  ]
+}

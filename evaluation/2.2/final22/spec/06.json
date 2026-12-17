@@ -1,0 +1,37 @@
+{
+  "size": [
+    960,
+    540
+  ],
+  "fps": 24,
+  "audio": false,
+  "theme": "dark",
+  "clips": [
+    {
+      "type": "slam_text",
+      "dur": 1,
+      "text": "LIFT OFF"
+    },
+    {
+      "type": "scan_text",
+      "dur": 2.75,
+      "lines": [
+        {
+          "t": "MISSION 07",
+          "y": 0.28,
+          "size": 0.065
+        },
+        {
+          "t": "穿过云层",
+          "y": 0.48,
+          "size": 0.13
+        },
+        {
+          "t": "进入轨道",
+          "y": 0.66,
+          "size": 0.105
+        }
+      ]
+    }
+  ]
+}

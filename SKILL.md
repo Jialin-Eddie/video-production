@@ -3,7 +3,7 @@ name: video-production
 description: 拆解参考视频的镜头节奏，将中文口播、数据、图表、素材或分镜制作成带字幕的横竖版动效视频。用于财经科普、数据比较、动效包装、批量短片、镜头拆解、视频回归检查和逐句高亮、差距度量、节时换算、利润桥接、图表美化、横竖版重排、数据特写与视觉设计。
 ---
 
-# 视频制作 2.1
+# 视频制作 2.2
 
 在输出工作目录操作，先定位本技能根目录并用绝对路径代入下列变量。禁止在已安装目录内写输出。要求 Python 3.10+、FFmpeg 和 ffprobe、Noto CJK 字体。先运行 `python "$ROOT/check_env.py"`，缺依赖时在当前运行环境安装 `python -m pip install -r "$ROOT/subskills/motionfx/requirements.txt"`。用 MOTIONFX_FONT 指定本地中文字体。自动识别语音另外需要 faster-whisper 和模型。
 
@@ -40,3 +40,7 @@ python "$ROOT/subskills/teardown/scripts/teardown.py" input.mp4 --outdir analysi
 - 拆片用 FFmpeg 检测大幅转场。固定背景图文片可加 --graphics 复查局部突变，查 supplemental_cuts 和 sheet.jpg 避免把光闪、换字当成切镜。实拍片默认省略此选项。spec_source.json 保留检测到的全部时间段，默认仅前 60 镜做图像统计，详见 [拆片参数](references/legacy-teardown.md)。逐镜替换占位文字或图片后再出片。
 - 批处理用 `python "$M/make.py" batch queue.json`，参考 [队列示例](references/queue.json)。相对路径以队列目录为准。只有配置、素材、字体、渲染源码与成片指纹吻合，且媒体探测通过，才可跳过。更换运行库、系统或编码器后加 --force。
 - 审片通过后才用 `python "$M/make.py" verify story.json --update` 建立同环境帧基线。以后去掉 --update 比对，新增或删除镜头都会报告变化。抽样不能覆盖音频和所有画面。交付前检查媒体轨、整片时长、横竖版边缘、每次触发前后和最后一帧，并提供可编辑分镜。
+
+## 运动设计与复核
+
+制作无声动态图形时，先确定一个能在下一镜改变形态的元素。先画入场、中间、收尾三态，再选择合适的运动。轻重对照用时间和间距完成。剪辑时保留主角的落点，检查第一次进位、最大宽度、换行和切镜前后各三帧。按 [运动设计量表](references/am1.md) 分别检查完成度与设计表现。不要把停留时间、特效数量或自动检测当成美感得分。具体分镜参见 [视觉编排](references/design.md) 的 2.2 节。

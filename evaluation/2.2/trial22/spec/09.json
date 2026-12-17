@@ -1,0 +1,57 @@
+{
+  "size": [
+    960,
+    540
+  ],
+  "fps": 24,
+  "audio": false,
+  "theme": "dark",
+  "clips": [
+    {
+      "type": "chart",
+      "title": "本场观众人数（人）",
+      "dur": 6,
+      "labels": [
+        "开场",
+        "迟到",
+        "早退",
+        "散场前"
+      ],
+      "values": [
+        960,
+        135,
+        -70,
+        1025
+      ],
+      "delta_unit": "人",
+      "source": "模拟数据",
+      "events": [
+        {
+          "at": 0,
+          "focus": 0,
+          "compare": null,
+          "sub": "开场有 960 人"
+        },
+        {
+          "at": 1.5,
+          "focus": 1,
+          "compare": null,
+          "sub": "又有 135 人入场"
+        },
+        {
+          "at": 3,
+          "focus": 2,
+          "compare": null,
+          "sub": "70 人提前离开"
+        },
+        {
+          "at": 4.5,
+          "focus": 3,
+          "compare": 0,
+          "sub": "比开场多 65 人"
+        }
+      ],
+      "explain": "bridge"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "size": [
+    720,
+    720
+  ],
+  "fps": 24,
+  "audio": false,
+  "theme": "light",
+  "clips": [
+    {
+      "type": "chart",
+      "dur": 5,
+      "title": "合唱团人数（人）",
+      "labels": [
+        "年初",
+        "加入",
+        "离开",
+        "年末"
+      ],
+      "values": [
+        56,
+        17,
+        -9,
+        64
+      ],
+      "delta_unit": "人",
+      "source": "模拟数据",
+      "events": [
+        {
+          "at": 0,
+          "focus": 0,
+          "compare": null,
+          "sub": "年初有 56 名团员"
+        },
+        {
+          "at": 1.25,
+          "focus": 1,
+          "compare": null,
+          "sub": "新加入 17 人"
+        },
+        {
+          "at": 2.5,
+          "focus": 2,
+          "compare": null,
+          "sub": "还有 9 人离开"
+        },
+        {
+          "at": 3.75,
+          "focus": 3,
+          "compare": 0,
+          "sub": "全年净增 8 人"
+        }
+      ],
+      "explain": "bridge"
+    }
+  ]
+}

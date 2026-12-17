@@ -4,7 +4,8 @@ import math
 import cv2
 import numpy as np
 from .core import ease_out,clamp
-from .editorial import Page,blend
+from .editorial import Page,blend,fold,tab
+from .core import ease_io
 
 def fmt(v):
     return format(v.normalize(),'f') if v else '0'
@@ -30,7 +31,17 @@ def scene(ctx,t,c):
     end=(beats+[c['dur']])[p.step+1]
     p.progress=clamp((t-beats[p.step])/min(1.05,(end-beats[p.step])*.68))
     p.hot=(101,148,255) if c.get('theme')=='dark' else (46,65,180)
-    p.k=ease_out(p.progress)
+    p.k=ease_io(p.progress)
+    # A continuous four-stop rule carries emphasis across beats.
+    y=.803*p.h
+    step=(p.right-p.left)/4
+    head=p.left+step*(p.step+p.k)
+    p.line(p.left,y,p.right,y,p.hair,4)
+    p.line(p.left,y,head,y,p.accent,3)
+    for i in range(5):
+        x=p.left+step*i
+        p.line(x,y-.008*p.u,x,y+.008*p.u,p.ink,2)
+    tab(p,head,y,1)
     {'gap':gap,'scale':scale,'bridge':bridge}[c['explain']](p,c)
     return p.a.astype(np.float32)
 
@@ -60,17 +71,25 @@ def gap(p,c):
         p.line(xx,h*.385,xx,h*.76)
     for i,x in enumerate([xa,xb]):
         if i>s:continue
-        p.line(x,h*.311,x,h*.76,p.neutral,1.4)
+        row=a if i==0 else b
+        cy=h*(.385+.378*(row+.5)/len(v))
+        k=p.k if i==s else 1
+        p.line(x,cy,x,cy+(.311*h-cy)*k,p.neutral,1.4)
+        p.line(x,cy,x,cy+(.76*h-cy)*k,p.neutral,1.4)
     if s>=2:
         target=xa+(xb-xa)*(p.k if s==2 else 1)
         p.line(xa,h*.307,target,h*.307,p.accent,3)
+        if abs(target-xa)>u*.09:
+            for j in range(1,10):
+                tx=xa+(target-xa)*j/10
+                p.line(tx,h*.307,tx,h*(.316 if j==5 else .312),p.accent)
         for x in (xa,target):p.line(x,h*.294,x,h*.318,p.accent,3)
         if s==3:
             p.put(f'{fmt(v[b])} − {fmt(v[a])} = {fmt(delta)}',.033,w*.5,h*.266,w*.78,p.ink,'center',p.k)
     step=h*.378/len(v)
     for i,num in enumerate(v):
         y=h*.385+step*(i+.5)
-        k=p.k if s==0 else 1
+        k=ease_io(clamp((p.progress-.45*i/len(v))/.55)) if s==0 else 1
         x=X(i)
         col=p.accent if i==b and s else p.ink if i==a else p.grey
         p.line(w*.32,y,w*.735,y,p.hair)
@@ -80,7 +99,8 @@ def gap(p,c):
             dot(p,x,y,u*.017*k,col);dot(p,x,y,u*.008*k,p.bg)
         else:dot(p,x,y,.009*u*k,p.neutral)
         if i==b and s==1:
-            dot(p,x,y,.024*u*(1-p.k),p.accent)
+            if p.k<1:
+                cv2.circle(p.a,(round(x),round(y)),round(u*(.018+.025*p.k)),blend(p.accent,p.bg,p.k),2,cv2.LINE_AA)
 
 def scale(p,c):
     w,h,u,L,R=p.w,p.h,p.u,p.left,p.right
@@ -101,6 +121,7 @@ def scale(p,c):
         frac=p.k if s==1 else 1
         x=R+(cut-R)*frac
         box(p,x,h*.265,R,h*.328,p.accent)
+        fold(p,x,h*.265,R,h*.328,p.accent,frac)
         p.line(x,h*.25,x,h*.35,p.bg,3)
         p.put('仍需用时',.034,(L+cut)/2,h*.383,max(.12*w,cut-L),p.grey,'center',frac)
         p.put('每'+item+'省 '+fmt(saved)+' '+unit,.044,(cut+R)/2,h*.383,max(.14*w,R-cut),p.accent,'center',frac)
@@ -118,7 +139,9 @@ def scale(p,c):
         k=ease_out(clamp((p.progress-.63*i/q)/.34)) if s==2 else 1
         if not k:continue
         x=L+col*dx;y=h*(.478 if p.wide else .433)+row*dy
-        box(p,x,y,x+dx*.82*k,y+dy*.69,p.accent)
+        color=blend(p.accent,p.ink,.32*math.sin(math.pi*clamp((p.progress-.6*i/q)/.4))) if s==3 else p.accent
+        box(p,x,y,x+dx*.82*k,y+dy*.69,color)
+        fold(p,x,y,x+dx*.82*k,y+dy*.69,color,.64*k)
     x=L+width+w*.045 if p.wide else L
     width2=R-x
     p.put(f'{q} {item} × {fmt(saved)} {unit} = {fmt(total)} {unit}',.044,x,h*(.507 if p.wide else .614),width2)
@@ -145,11 +168,15 @@ def bridge(p,c):
         p.put(p.names[i],.04,x,h*.75,(R-L)*.235,p.ink if i<=s else p.grey,'center')
         if i>s:continue
         a=Y(0 if i in (0,3) else cum[i-1]);b=Y(cum[i])
-        y=a+(b-a)*(p.k if i==s else 1)
+        k=ease_io(clamp((p.progress-.24)/.76)) if i==s and i else p.k if i==s else 1
+        y=a+(b-a)*k
         color=p.neutral if i==0 else p.hot if v[i]<0 else p.accent
         if i:
-            yy=Y(cum[i-1]);p.line(X(i-1)+half,yy,x-half,yy,p.grey,1.6)
+            yy=Y(cum[i-1])
+            left=X(i-1)+half
+            p.line(left,yy,left+(x-half-left)*(ease_io(clamp(p.progress/.29)) if i==s else 1),yy,p.grey,1.6)
         if round(a)!=round(y):box(p,x-half,min(a,y),x+half,max(a,y),color)
+        fold(p,x-half,a,x+half,y,color,k)
         p.put(f'{v[i]:+f}' if i in (1,2) else fmt(v[i]),.048,x,min(a,b)-u*.044,(R-L)*.228,p.ink,'center',p.k if s==i else 1)
     if s==3:
         a,b=Y(v[0]),Y(v[-1])

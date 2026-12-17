@@ -1,0 +1,66 @@
+{
+  "size": [
+    540,
+    960
+  ],
+  "fps": 24,
+  "audio": false,
+  "theme": "dark",
+  "clips": [
+    {
+      "type": "chart",
+      "dur": 5,
+      "title": "种子发芽率（%）",
+      "labels": [
+        "一号",
+        "二号",
+        "三号",
+        "四号",
+        "五号",
+        "六号"
+      ],
+      "values": [
+        92.4,
+        93.1,
+        92.6,
+        92.8,
+        93.6,
+        92.5
+      ],
+      "delta_unit": "个百分点",
+      "source": "模拟数据",
+      "events": [
+        {
+          "at": 0,
+          "focus": 0,
+          "compare": null,
+          "sub": "先看一号"
+        },
+        {
+          "at": 1.25,
+          "focus": 4,
+          "compare": 0,
+          "sub": "再看五号"
+        },
+        {
+          "at": 2.5,
+          "focus": 4,
+          "compare": 0,
+          "sub": "两组相差多少？"
+        },
+        {
+          "at": 3.75,
+          "focus": 4,
+          "compare": 0,
+          "sub": "五号高出 1.2 个百分点"
+        }
+      ],
+      "explain": "gap",
+      "pair": [
+        0,
+        4
+      ],
+      "value_unit": "%"
+    }
+  ]
+}

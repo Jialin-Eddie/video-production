@@ -1,0 +1,39 @@
+{
+  "size": [
+    960,
+    540
+  ],
+  "fps": 24,
+  "audio": false,
+  "theme": "light",
+  "clips": [
+    {
+      "type": "cards",
+      "dur": 2.25,
+      "title": "修复前的两项检查",
+      "size": 0.54,
+      "y": 0.35,
+      "cards": [
+        {
+          "label": "档案",
+          "icon": "doc",
+          "size": 0.54,
+          "y": 0.35
+        },
+        {
+          "label": "色谱",
+          "icon": "chart",
+          "size": 0.54,
+          "y": 0.35
+        }
+      ]
+    },
+    {
+      "type": "typing",
+      "dur": 2.75,
+      "text": "颜料里，\n藏着哪一层旧画？",
+      "kicker": "ART LAB",
+      "cps": 0.13
+    }
+  ]
+}

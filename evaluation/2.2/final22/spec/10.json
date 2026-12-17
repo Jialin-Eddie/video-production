@@ -1,0 +1,37 @@
+{
+  "size": [
+    960,
+    540
+  ],
+  "fps": 24,
+  "audio": false,
+  "theme": "dark",
+  "clips": [
+    {
+      "type": "cards",
+      "dur": 2.75,
+      "title": "咖啡杯测",
+      "size": 0.54,
+      "y": 0.35,
+      "cards": [
+        {
+          "label": "香气",
+          "icon": "doc",
+          "size": 0.54,
+          "y": 0.35
+        },
+        {
+          "label": "酸度",
+          "icon": "chart",
+          "size": 0.54,
+          "y": 0.35
+        }
+      ]
+    },
+    {
+      "type": "slam_text",
+      "dur": 1.25,
+      "text": "盲评开始"
+    }
+  ]
+}

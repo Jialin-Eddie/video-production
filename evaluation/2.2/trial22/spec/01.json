@@ -1,0 +1,29 @@
+{
+  "size": [
+    540,
+    960
+  ],
+  "fps": 24,
+  "audio": false,
+  "theme": "dark",
+  "clips": [
+    {
+      "type": "typing",
+      "dur": 2,
+      "text": "冷柜断电后，\n冰点守得住吗？",
+      "kicker": "TEST 01",
+      "cps": 0.09
+    },
+    {
+      "type": "counter",
+      "dur": 3.25,
+      "title": "柜内温度",
+      "from": -18,
+      "to": 12,
+      "unit": "℃",
+      "count_dur": 2.1,
+      "sub": "升温 30 ℃，越过冰点",
+      "source": "模拟数据"
+    }
+  ]
+}

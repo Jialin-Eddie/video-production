@@ -1,0 +1,54 @@
+{
+  "size": [
+    640,
+    800
+  ],
+  "fps": 24,
+  "audio": false,
+  "theme": "light",
+  "clips": [
+    {
+      "type": "chart",
+      "title": "攀岩完赛人数（人）",
+      "dur": 5.75,
+      "labels": [
+        "A线",
+        "B线",
+        "C线",
+        "D线",
+        "E线",
+        "F线"
+      ],
+      "values": [
+        17,
+        9,
+        13,
+        21,
+        6,
+        15
+      ],
+      "delta_unit": "人",
+      "source": "模拟数据",
+      "events": [
+        {
+          "at": 0,
+          "focus": 3,
+          "compare": null,
+          "sub": "D 线完赛人数最多"
+        },
+        {
+          "at": 1.75,
+          "focus": 4,
+          "compare": 3,
+          "sub": "E 线少了 15 人"
+        },
+        {
+          "at": 4,
+          "focus": 1,
+          "compare": 4,
+          "sub": "B 线也只有 9 人"
+        }
+      ]
+    }
+  ]
+}

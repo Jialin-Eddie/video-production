@@ -569,74 +569,111 @@ def _dashed_hline(img, y, color, thick=3, dash=26, gap=14, alpha=1.0):
 
 
 def scan_text(ctx, t, clip):
-    """一条朱红虚线从下往上扫过，字在线后浮现：开场"先收钱"用它，第一帧就在动。"""
+    """纸上日出。线托起排字，越过字顶后，在朱砂圆的负形中停住。"""
     img = _paper(ctx, clip)
-    dur = max(clip.get("dur", 2.0), 0.01)
-    p = ease_io(clamp(t / max(0.6, dur * 0.92)))
-    y = lerp(ctx.h * 1.06, ctx.h * clip.get("y_end", 0.30), p)
-
-    # 字：被线扫过才出现
-    for ln in clip.get("lines", []):
-        size = int(ctx.h * ln.get("size", 0.10))
-        color = ACC if ln.get("c") == "acc" else (GREY if ln.get("c") == "grey" else INK)
-        lay = ctx.text(ln["t"], size, fill=color, stroke=0, pad=8)
-        for _ in range(8):
-            if lay.shape[1] <= int(ctx.w * 0.88):
-                break
-            size = int(size * 0.92)
-            lay = ctx.text(ln["t"], size, fill=color, stroke=0, pad=8)
-        if ln.get("align", "center") == "center":
-            cx = (ctx.w - lay.shape[1]) // 2 + int(ctx.w * clip.get("dx", 0))
-        else:
-            cx = int(ctx.w * clip.get("x", 0.085))
-        cy = int(ctx.h * ln.get("y", 0.44))
-        # 字贴着线上滑：线把字从画面底部推上来，到位置就停住，线继续走
-        ty = max(cy, int(y) - lay.shape[0] - int(ctx.h * 0.022))
-        a = clamp((ctx.h * 1.10 - ty) / (ctx.h * 0.12))
-        blit(img, lay, cx, ty, alpha=ease_out(a))
-
-    # 虚线 + 微光
-    _dashed_hline(img, y, (44, 56, 179), thick=max(2, int(ctx.h * 0.0018)), alpha=0.95)
-    glow = np.zeros((ctx.h, ctx.w), np.float32)
-    cv2.line(glow, (0, int(y)), (ctx.w, int(y)), 1.0, max(6, int(ctx.h * 0.008)))
-    glow = cv2.GaussianBlur(glow, (0, 0), max(10, int(ctx.h * 0.010)))[:, :, None]
-    img = img + glow * np.array([60, 70, 150], np.float32) * 0.35
-    img = _cap(ctx, img, clip, t)
-    return finish(np.clip(img, 0, 255), ctx, seed=int(t * 30), vig=0.0, grain_amt=0.006)
+    w, h = ctx.w, ctx.h
+    u = min(w, h)
+    red = ACC[::-1]
+    phase = clamp(t / max(0.01, clip.get("dur", 2.0)))
+    guide = ease_io(clamp(phase / .61))
+    axis = min(.49, max(.16, clip.get("y_end", .30))) * h
+    lines = clip.get("lines", [])
+    gap = .025 * u
+    # 先排好终态，再为每行的位移留出独立空间。按比例处理窄屏与密集文字。
+    top, bottom = axis + .044*u, .755*h
+    stack = []
+    for ln in lines:
+        size = max(9, round(h * ln.get("size", .10)))
+        color = {"acc": ACC, "grey": GREY}.get(ln.get("c"), INK)
+        limit = .86*w
+        size = max(9, min(size, int(size*(limit-6)/max(1, ctx.font(size).getlength(ln["t"])))))
+        layer = ctx.text(ln["t"], size, fill=color, stroke=0, pad=3)
+        stack.append((ln, layer))
+    free = bottom - top - gap*max(0, len(stack)-1)
+    scale = min(1., free/max(1, sum(im.shape[0] for _, im in stack)))
+    if scale <= 0:
+        raise ValueError("扫描标题行数过多，请拆镜")
+    heights = [max(1, int(im.shape[0]*scale)) for _, im in stack]
+    cursor = top
+    for i, (ln, layer) in enumerate(stack):
+        hh = heights[i]
+        ww = max(1, int(layer.shape[1]*scale))
+        if ww > .89*w or hh < 8:
+            raise ValueError("扫描标题过密，请拆镜")
+        if scale < 1:
+            layer = cv2.resize(layer, (ww, hh), interpolation=cv2.INTER_AREA)
+        x = (w-ww)/2+w*clip.get("dx", 0) if ln.get("align", "center") == "center" else w*clip.get("x", .085)
+        x = round(max(.05*w, min(x, .95*w-ww)))
+        ceiling = bottom - sum(heights[i:]) - gap*(len(stack)-1-i)
+        y = min(ceiling, max(cursor, ln.get("y", .44)*h))
+        cursor = y + hh + gap
+        # 下排起步稍迟，相邻行的间隙只会扩大。
+        beat = clamp((phase-.07-.17*i/max(1,len(stack)-1))/.40)
+        y += .033*u*(1-ease_out(beat))
+        blit(img, layer, x, round(y), ease_io(clamp(beat*1.6)))
+    # 在字行上方收成一道留白的印痕，轮廓只在纸面上绘制。
+    rise = clamp((phase-.41)/.39)
+    radius = max(1, round(.086*u*ease_curve("outBack")(rise)))
+    cy = round(axis-.063*u*ease_out(rise))
+    cx = w//2
+    if rise > 0:
+        cv2.circle(img, (cx, cy), radius, red, -1, cv2.LINE_AA)
+    y = round(lerp(.785*h, axis, guide))
+    half = round(w*(.035+.39*ease_out(clamp(phase/.21))-.215*ease_io(clamp((phase-.62)/.32))))
+    split = round(radius*1.15)
+    thick = max(1, round(.004*u))
+    for sign in (-1, 1):
+        cv2.line(img, (cx+sign*split, y), (cx+sign*half, y), red, thick, cv2.LINE_AA)
+    if radius > 1 and rise > 0:
+        cv2.line(img, (cx-radius, y), (cx+radius, y), (238,246,249), thick, cv2.LINE_AA)
+    return finish(_cap(ctx, img, clip, t), ctx, seed=17, vig=0.0, grain_amt=.006)
 
 
 def slam_text(ctx, t, clip):
-    """大字砸入：放大回落 + 短促抖动 + 朱红横杠从左扫出，接在 scan_text 后面用。"""
+    """承接上镜日轮。圆先收窄，再压成承托标题的实线。"""
     img = _paper(ctx, clip)
+    w, h = ctx.w, ctx.h
+    u = min(w, h)
+    red = ACC[::-1]
+    phase = clamp(t / min(1.24, max(.01, .76*clip.get("dur", 2.0))))
     txt = clip.get("text", "")
-    size = int(ctx.h * clip.get("size", 0.13))
+    size = max(9, round(h*clip.get("size", .13)))
+    initial = min(1.6, max(.4, clip.get("from_scale", 1.18)))
+    margin = max(initial, 1.08)
+    size = max(9, min(size, int(size*(.88*w/margin-6)/max(1, ctx.font(size).getlength(txt))), int(.49*h/margin)))
     color = ACC if clip.get("c") == "acc" else INK
-    lay = ctx.text(txt, size, fill=color, stroke=0, pad=8)
-    for _ in range(8):
-        if lay.shape[1] <= int(ctx.w * 0.90):
-            break
-        size = int(size * 0.92)
-        lay = ctx.text(txt, size, fill=color, stroke=0, pad=8)
-
-    p = clamp(t / 0.34)
-    s = lerp(clip.get("from_scale", 1.18), 1.0, ease_curve("outBack")(p))
-    im = cv2.resize(lay, (int(lay.shape[1] * s), int(lay.shape[0] * s)), interpolation=cv2.INTER_AREA)
-    shake = int(3 * math.sin(t * 42) * max(0.0, 1 - t / 0.28)) if t < 0.28 else 0
-    x = (ctx.w - im.shape[1]) // 2
-    y = int(ctx.h * clip.get("y", 0.50)) - im.shape[0] // 2 + shake
-    blit(img, im, x, y, alpha=clamp(t / 0.12))
-
-    # 朱红横杠：命中后从左扫出
-    bar_y = y + im.shape[0] + int(ctx.h * 0.016)
-    q = ease_out(clamp((t - 0.26) / 0.45))
-    bw = int(ctx.w * clip.get("bar", 0.46) * q)
-    bh = max(4, int(ctx.h * 0.0032))
-    if bw > 0:
-        img[bar_y:bar_y + bh, (ctx.w - int(ctx.w * clip.get("bar", 0.46))) // 2:
-            (ctx.w - int(ctx.w * clip.get("bar", 0.46))) // 2 + bw] = np.array([44, 56, 179], np.float32)
-    img = img * (1 + 0.02 * max(0.0, 1 - t / 0.2))
-    img = _cap(ctx, img, clip, t)
-    return finish(np.clip(img, 0, 255), ctx, seed=int(t * 30), vig=0.0, grain_amt=0.006)
+    lay = ctx.text(txt, size, fill=color, stroke=0, pad=3)
+    if lay.shape[1]*margin > .94*w:
+        raise ValueError("落印标题过密，请拆镜")
+    cy = min(.735*h-lay.shape[0]*margin/2, max(.075*h+lay.shape[0]*margin/2, h*clip.get("y", .5)))
+    base = cy + lay.shape[0]*.5 + .039*u
+    cx = w//2
+    # 横线向心收缩，蓄力之后下坠，冲量转移到横向。
+    gather = ease_io(clamp(phase/.21))
+    fall = clamp((phase-.13)/.29)
+    spread = clamp((phase-.42)/.49)
+    radius = .086*u
+    y = lerp(.30*h-.063*u-.023*u*gather, base, fall**2)
+    if gather < 1:
+        for sign in (-1, 1):
+            cv2.line(img, (round(cx+sign*.21*w*(1-gather)), round(.30*h)),
+                     (cx, round(.30*h)), red, max(1, round(.004*u)), cv2.LINE_AA)
+    length = min(.84, max(0., clip.get("bar", .46))) * w/2
+    half = lerp(radius*(1-.52*fall), length, ease_curve("outBack")(spread))
+    ry = lerp(radius*(1-.35*fall), .006*u, ease_out(clamp(spread*2.8)))
+    if half >= 1:
+        cv2.ellipse(img, (cx,round(y)), (round(half),max(1,round(ry))), 0,0,360,red,-1,cv2.LINE_AA)
+        if phase < .13:
+            cv2.line(img, (round(cx-radius), round(.30*h)), (round(cx+radius), round(.30*h)),
+                     (238,246,249), max(1, round(.004*u)), cv2.LINE_AA)
+    land = clamp((phase-.37)/.39)
+    if land > 0:
+        s = lerp(initial, 1., ease_curve("outBack")(land))
+        im = cv2.resize(lay, None, fx=s, fy=s, interpolation=cv2.INTER_LINEAR)
+        x = (w-im.shape[1])//2
+        top = cy-im.shape[0]/2-.025*u*(1-ease_out(land))
+        blit(img, im, x, round(top), ease_io(clamp(land*2.3)))
+    return finish(_cap(ctx, img, clip, t), ctx, seed=17, vig=0.0, grain_amt=.006)
 
 
 EFFECTS["scan_text"] = scan_text
