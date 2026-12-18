@@ -4,6 +4,7 @@ import math
 import cv2
 import numpy as np
 from .core import blit, ease_out, clamp, ease_io
+from .dynamics import spring
 
 INK=(48,40,24)
 TEAL=(109,111,0)
@@ -113,6 +114,23 @@ THEMES={
  'dark':((36,25,15),(251,248,238),(202,184,161),(186,231,98),(142,107,75),(73,54,35))
 }
 
+# Each row maps background, body, caption, emphasis, muted marks and rules.
+_PALETTES={
+    'signal': THEMES,
+    'press': {
+        'light': ((226,240,248),(27,30,35),(66,76,86),(33,51,181),(100,126,146),(185,203,213)),
+        'dark': ((25,26,33),(218,237,252),(175,193,213),(102,129,255),(78,100,129),(54,58,75))
+    },
+    'play': {
+        'light': ((247,240,255),(74,20,35),(108,61,81),(220,37,98),(47,118,240),(216,191,221)),
+        'dark': ((69,17,36),(247,248,255),(216,197,216),(59,144,255),(229,90,132),(108,50,76))
+    }
+}
+
+def palette(c):
+    pair=_PALETTES.get(c.get('direction'),THEMES)
+    return pair.get(c.get('theme'),pair['light'])
+
 def blend(a,b,x):
     return tuple(round(i+(j-i)*x) for i,j in zip(a,b))
 
@@ -122,7 +140,8 @@ class Page:
         self.w,self.h=ctx.w,ctx.h
         self.u=min(ctx.w,ctx.h)
         self.wide=ctx.w/ctx.h>1.42
-        self.bg,self.ink,self.grey,self.accent,self.neutral,self.hair=THEMES[c.get('theme','light')]
+        self.bg,self.ink,self.grey,self.accent,self.neutral,self.hair=palette(c)
+        self.direction=c.get('direction','signal')
         self.a=np.full((ctx.h,ctx.w,3),self.bg,np.uint8)
         self.left=int(self.w*.068)
         self.right=self.w-self.left
@@ -160,6 +179,31 @@ class Page:
         self.line(L,.803*h,R,.803*h)
         self.line(L,.803*h,L+u*.11,.803*h,self.accent,3)
 
+def baton(p,x0,y0,x1,y1,q,weight=1):
+    """A tracking dot stretches in flight and compresses on landing."""
+    head=ease_io(clamp(q/.83))
+    tail=ease_io(clamp((q-.18)/.82))
+    dx,dy=x1-x0,y1-y0
+    x,y=x0+dx*head,y0+dy*head
+    p.line(x0+dx*tail,y0+dy*tail,x,y,p.accent,4*weight)
+    k=clamp((q-.68)/.32)
+    pulse=math.sin(math.pi*k)*(1-k)*.82
+    radius=p.u*.009*weight
+    cv2.circle(p.a,(round(x),round(y)),max(1,round(radius*(1+pulse))),p.accent,-1,cv2.LINE_AA)
+
+
+def relay(p,c,t,focus,prior,start,step,base,horizontal=False):
+    if focus is None:return
+    src=prior if prior is not None else 0
+    a=start+(src+.5)*step
+    b=start+(focus+.5)*step
+    q=clamp((t-c.get('_at',0))/.48)
+    if horizontal:
+        baton(p,base,a,base,b,q)
+    else:
+        baton(p,a,base,b,base,q)
+
+
 def vertical(p,c,t,vals,labels,focus,fade,prior,strings):
     u,w,h=p.u,p.w,p.h
     n=len(vals)
@@ -168,7 +212,7 @@ def vertical(p,c,t,vals,labels,focus,fade,prior,strings):
     lo,hi=min(0,min(vals)),max(0,max(vals))
     span=hi-lo or 1
     top=int(h*(.24 if p.wide and n<=4 else .393))
-    bot=int(h*(.619 if lo<0 else .656))
+    bot=int(h*(.581 if lo<0 else .656))
     axis=round(top+hi/span*(bot-top)) if hi!=lo else bot
     step=(R-L)/n
     for y in np.linspace(top,bot,4):
@@ -178,7 +222,7 @@ def vertical(p,c,t,vals,labels,focus,fade,prior,strings):
         x=round(L+step*(i+.5))
         prog=ease_io(clamp((t/speed-i*.115)/.76))
         y=axis-round(v/span*(bot-top)*prog)
-        half=round(min(step*.26,u*.105))
+        half=round(min(step*.26,u*.105)*(.72+.28*spring(clamp((t/speed-i*.115)/.86))))
         amount=(1-fade)*(prior==i)+fade*(focus==i)
         col=blend(p.neutral,p.accent,amount)
         if c.get('colors') and focus is None:col=tuple(c['colors'][i%len(c['colors'])])
@@ -190,9 +234,10 @@ def vertical(p,c,t,vals,labels,focus,fade,prior,strings):
         textcolor=blend(p.ink,p.accent,amount)
         p.put(strings[i],.048+.022*amount,x,y+(-1 if v>=0 else 1)*u*.052,step*.957,
               textcolor,'center',clamp((prog-.65)/.35))
-        if amount:tab(p,x,h*.688,amount)
+
         p.put(labels[i],.04,x,h*.74,step*.957,blend(p.grey,p.accent,amount),'center')
     p.line(L,axis,R,axis,p.grey,1.35)
+    relay(p,c,t,focus,prior,L,step,h*.695 if lo<0 else h*.687)
 
 def ranked(p,c,t,vals,labels,focus,fade,prior,strings):
     u,w,h=p.u,p.w,p.h
@@ -207,16 +252,18 @@ def ranked(p,c,t,vals,labels,focus,fade,prior,strings):
         k=(1-fade)*(prior==i)+fade*(focus==i)
         prog=ease_io(clamp((t/min(1,c['dur']*.42)-i*.085)/.63))
         x=zero+(R-L)*v*prog/span
-        thick=max(2,round(min(u*.021,step*.205)))
+        thick=max(2,round(min(u*.021,step*.205)*(.72+.28*spring(clamp((t-i*.085)/.8)))))
         color=blend(p.neutral,p.accent,k)
         if c.get('colors') and focus is None:color=tuple(c['colors'][i%len(c['colors'])])
         p.line(L,y,R,y,p.hair,1)
         if round(x)!=round(zero):
             cv2.rectangle(p.a,(round(zero),round(y)-thick),(round(x),round(y)+thick),color,-1)
             fold(p,zero,y-thick,x,y+thick,color,prog)
-        if k:tab(p,w*.765,y,k)
+
         p.put(labels[i],min(.042,step*.64/u),p.left,y,w*.23,blend(p.grey,p.accent,k))
         p.put(strings[i],min(.047+.018*k,step*.76/u),p.right,y,w*.20,blend(p.ink,p.accent,k),'right',prog)
+
+    relay(p,c,t,focus,prior,h*.33,step,w*.759,True)
 
 def chart(ctx,t,c):
     if c.get("explain"):
@@ -245,11 +292,17 @@ def chart(ctx,t,c):
     wide=p.wide and n<=4
     if wide:
         p.put(c.get('title'),.061,L,.227*h,.324*w)
-        p.line(.393*w,h*.16,.393*w,h*.743)
+        # Narrow rule unfolds into the comparison panel. Leave the number clear.
+        y=h*.707
+        right=L+.274*w
+        p.line(L,y,right,y,p.hair,1.5)
+        if focus is not None:
+            for i in range(n):
+                xx=L+(i+.5)*(right-L)/n
+                p.line(xx,y-u*.01,xx,y+u*.01,p.grey)
+            relay(p,c,t,focus,prior,L,(right-L)/n,y)
+        p.line(.393*w,h*.16,.393*w,h*(.16+.583*ease_io(clamp(t/.7))))
     else:p.put(c.get('title'),.071,L,.173*h,R-L)
-    if wide:
-        from .kinetic import fan
-        fan(p,L+.072*u,.662*h,.065*u,clamp(t/.8),-math.pi/2,math.pi*(.5+1.32*fade))
     if compare is not None:
         delta=Decimal(str(vals[focus]))-Decimal(str(vals[compare]))
         unit=c.get('delta_unit','').strip()
@@ -324,6 +377,17 @@ def fold(p,x0,y0,x1,y1,color,k=1):
     if min(r-l,b-t)<4:return
     size=min((r-l)*.68,(b-t)*.72,p.u*.054)*k
     if size<2:return
+    if p.direction=='press':
+        # Fine registration lines, set wholly inside the measured end.
+        for j in range(3):
+            y=t+size*(.15+.31*j)
+            p.line(l+1,y,r-1,y,blend(color,p.bg,.58))
+        return
+    if p.direction=='play':
+        rad=int(size*.46)
+        if rad>1:
+            cv2.circle(p.a,(r-rad-1,t+rad+1),rad,blend(color,p.bg,.56),-1,cv2.LINE_AA)
+        return
     corner=np.int32([[r-size,t],[r,t],[r,t+size]])
     cv2.fillConvexPoly(p.a,corner,blend(color,p.bg,.53),cv2.LINE_AA)
     p.line(r-size,t,r,t+size,blend(color,p.bg,.75))

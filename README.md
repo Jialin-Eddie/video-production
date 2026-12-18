@@ -1,8 +1,14 @@
-# Video Production · 2.2
+# Video Production · 2.3
 
 用 JSON 编排中文数据动画，生成带字幕和音效的 MP4。可作为 AI Agent 的 Skill 使用，也可以直接用 Python 和 FFmpeg 在本地运行。
 
 **[分镜示例](subskills/motionfx/specs/quarterly.json) · [参数说明](references/story.md) · [Agent 入口](SKILL.md) · [评测标准](tests/rubric.md)**
+
+## 2.3 美术指导与运动质感
+
+[下载 2.3 安装包](video-production-2.3.zip) · [美术指导与样张生成](references/direction.md) · [评测与复跑](evaluation/2.3/) · [同题对比视频](evaluation/2.3/Motion-2.3.mp4)
+
+提供 press、signal、play 三种美术方向，以及阻尼运动、跨镜章节标记和样张检查工具。12 组同题对比中，设计分从 53.1 提升到 58.0，新版在 10 组获得多数票。四道纯图表的设计均分下降 4.2 分，优秀作品仍为 1 支。完整评测保留失分项和失败输入。
 
 ## 2.2 视觉与运动设计
 

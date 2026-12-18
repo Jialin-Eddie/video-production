@@ -573,18 +573,23 @@ def scan_text(ctx, t, clip):
     img = _paper(ctx, clip)
     w, h = ctx.w, ctx.h
     u = min(w, h)
-    red = ACC[::-1]
+    from .dynamics import spring
+    style = clip.get("direction", "press")
+    red = {"signal": (150, 90, 0), "play": (190, 51, 93)}.get(style, ACC[::-1])
+    damping = {"play": .50, "signal": .91}.get(style, .7)
+    satellite = (22, 108, 237) if style == "play" else red
     phase = clamp(t / max(0.01, clip.get("dur", 2.0)))
-    guide = ease_io(clamp(phase / .61))
+    guide = ease_io(clamp(phase / .53))
+    guide_y = lerp(.785*h, min(.49, max(.16, clip.get("y_end", .30))) * h, guide)
     axis = min(.49, max(.16, clip.get("y_end", .30))) * h
     lines = clip.get("lines", [])
     gap = .025 * u
     # 先排好终态，再为每行的位移留出独立空间。按比例处理窄屏与密集文字。
-    top, bottom = axis + .044*u, .755*h
+    top, bottom = axis + .059*u, .755*h
     stack = []
     for ln in lines:
         size = max(9, round(h * ln.get("size", .10)))
-        color = {"acc": ACC, "grey": GREY}.get(ln.get("c"), INK)
+        color = {"acc": red[::-1], "grey": GREY}.get(ln.get("c"), INK)
         limit = .86*w
         size = max(9, min(size, int(size*(limit-6)/max(1, ctx.font(size).getlength(ln["t"])))))
         layer = ctx.text(ln["t"], size, fill=color, stroke=0, pad=3)
@@ -608,22 +613,43 @@ def scan_text(ctx, t, clip):
         y = min(ceiling, max(cursor, ln.get("y", .44)*h))
         cursor = y + hh + gap
         # 下排起步稍迟，相邻行的间隙只会扩大。
-        beat = clamp((phase-.07-.17*i/max(1,len(stack)-1))/.40)
-        y += .033*u*(1-ease_out(beat))
-        blit(img, layer, x, round(y), ease_io(clamp(beat*1.6)))
+        # Each row is released only after the printing rule has cleared its top.
+        threshold = clamp((.785*h-y+.012*u)/(.785*h-axis))
+        # Invert the smoothstep ramp by bisection, independent of frame rate.
+        lo, hi = 0., 1.
+        for _ in range(12):
+            mid = (lo+hi)*.5
+            if ease_io(mid)<threshold:lo=mid
+            else:hi=mid
+        beat = clamp((phase-.53*hi)/.38)
+        travel = min(.029*u,gap*.78)
+        y += travel*(1-spring(beat,damping=damping))
+        if beat>0:
+            blit(img,layer,x,round(y),ease_io(clamp(beat*3.2)))
     # 在字行上方收成一道留白的印痕，轮廓只在纸面上绘制。
-    rise = clamp((phase-.41)/.39)
-    radius = max(1, round(.086*u*ease_curve("outBack")(rise)))
+    rise = clamp((phase-.50)/.42)
+    radius = max(1, round(.086*u*spring(rise, damping=damping)))
     cy = round(axis-.063*u*ease_out(rise))
     cx = w//2
     if rise > 0:
         cv2.circle(img, (cx, cy), radius, red, -1, cv2.LINE_AA)
-    y = round(lerp(.785*h, axis, guide))
+    y = round(guide_y)
     half = round(w*(.035+.39*ease_out(clamp(phase/.21))-.215*ease_io(clamp((phase-.62)/.32))))
     split = round(radius*1.15)
     thick = max(1, round(.004*u))
     for sign in (-1, 1):
         cv2.line(img, (cx+sign*split, y), (cx+sign*half, y), red, thick, cv2.LINE_AA)
+    # Counterweights move along the rule, echoing the dot at the next cut.
+    for sign in (-1,1):
+        if style=="signal":
+            for k in range(6):
+                xx=cx+sign*round(half-k*.013*u)
+                if abs(xx-cx)>split:
+                    cv2.line(img,(xx,y),(xx,y-round((.02 if k==0 else .009)*u)),red,thick,cv2.LINE_AA)
+        elif style=="play":
+            bounce = math.sin(math.pi*rise)**2
+            cv2.circle(img,(cx+sign*half,y-round(.037*u*bounce)),
+                       max(1,round(.019*u*guide)),satellite,-1,cv2.LINE_AA)
     if radius > 1 and rise > 0:
         cv2.line(img, (cx-radius, y), (cx+radius, y), (238,246,249), thick, cv2.LINE_AA)
     return finish(_cap(ctx, img, clip, t), ctx, seed=17, vig=0.0, grain_amt=.006)
@@ -634,14 +660,18 @@ def slam_text(ctx, t, clip):
     img = _paper(ctx, clip)
     w, h = ctx.w, ctx.h
     u = min(w, h)
-    red = ACC[::-1]
+    from .dynamics import spring
+    style = clip.get("direction", "press")
+    red = {"signal": (150, 90, 0), "play": (190, 51, 93)}.get(style, ACC[::-1])
+    damping = {"play": .50, "signal": .91}.get(style, .7)
+    satellite = (22, 108, 237) if style == "play" else red
     phase = clamp(t / min(1.24, max(.01, .76*clip.get("dur", 2.0))))
     txt = clip.get("text", "")
     size = max(9, round(h*clip.get("size", .13)))
     initial = min(1.6, max(.4, clip.get("from_scale", 1.18)))
     margin = max(initial, 1.08)
     size = max(9, min(size, int(size*(.88*w/margin-6)/max(1, ctx.font(size).getlength(txt))), int(.49*h/margin)))
-    color = ACC if clip.get("c") == "acc" else INK
+    color = red[::-1] if clip.get("c") == "acc" else INK
     lay = ctx.text(txt, size, fill=color, stroke=0, pad=3)
     if lay.shape[1]*margin > .94*w:
         raise ValueError("落印标题过密，请拆镜")
@@ -659,19 +689,32 @@ def slam_text(ctx, t, clip):
             cv2.line(img, (round(cx+sign*.21*w*(1-gather)), round(.30*h)),
                      (cx, round(.30*h)), red, max(1, round(.004*u)), cv2.LINE_AA)
     length = min(.84, max(0., clip.get("bar", .46))) * w/2
-    half = lerp(radius*(1-.52*fall), length, ease_curve("outBack")(spread))
+    half = lerp(radius*(1-.52*fall), length, spring(spread,damping=damping))
     ry = lerp(radius*(1-.35*fall), .006*u, ease_out(clamp(spread*2.8)))
     if half >= 1:
         cv2.ellipse(img, (cx,round(y)), (round(half),max(1,round(ry))), 0,0,360,red,-1,cv2.LINE_AA)
         if phase < .13:
             cv2.line(img, (round(cx-radius), round(.30*h)), (round(cx+radius), round(.30*h)),
                      (238,246,249), max(1, round(.004*u)), cv2.LINE_AA)
-    land = clamp((phase-.37)/.39)
+    # Impact travels into the end stops; keep the letterforms above the rule.
+    for sign in (-1,1):
+        if style=="play":
+            x = lerp(.21*w, .115*u, gather) if phase<.21 else lerp(.115*u,length,.98*spring(spread,damping=damping))
+            yy = lerp(.30*h,base,fall**2)+.04*u*math.sin(math.pi*spread)**2
+            cv2.circle(img,(cx+sign*round(x),round(yy)),max(1,round(.019*u)),satellite,-1,cv2.LINE_AA)
+        if style=="signal":
+            for k in range(6):
+                d = .21*w*(1-gather) +length*ease_io(clamp((spread-.04*k)/.71))-k*.013*u
+                if d<0:continue
+                xx=cx+sign*round(d)
+                yy=round(lerp(.30*h,base,fall**2))
+                cv2.line(img,(xx,yy),(xx,yy-round((.02 if k==0 else .009)*u)),red,max(1,round(.004*u)),cv2.LINE_AA)
+    land = clamp((phase-.45)/.48)
     if land > 0:
-        s = lerp(initial, 1., ease_curve("outBack")(land))
+        s = lerp(initial, 1., spring(land,mass=1.22,damping=damping))
         im = cv2.resize(lay, None, fx=s, fy=s, interpolation=cv2.INTER_LINEAR)
         x = (w-im.shape[1])//2
-        top = cy-im.shape[0]/2-.025*u*(1-ease_out(land))
+        top = min(cy-im.shape[0]/2-.025*u*(1-ease_out(land)),base-.028*u-im.shape[0])
         blit(img, im, x, round(top), ease_io(clamp(land*2.3)))
     return finish(_cap(ctx, img, clip, t), ctx, seed=17, vig=0.0, grain_amt=.006)
 

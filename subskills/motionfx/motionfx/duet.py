@@ -2,6 +2,8 @@
 import cv2
 import numpy as np
 from .core import clamp
+from .dynamics import spring
+import math
 from .editorial import Page, blend
 
 
@@ -10,23 +12,22 @@ def _step(x):
     return x*x*(3-2*x)
 
 
-def _spring(x):
-    x = clamp(x) - 1
-    return 1 + x*x*(2.36*x + 1.36)
-
-
 def cards(ctx, t, clip):
     items = clip['cards']
     if not items:
         raise ValueError("cards 需要至少一项")
     n = len(items)
     dark = clip.get('theme') != 'light'
-    p = Page(ctx, {'theme': 'dark' if dark else 'light'})
+    p = Page(ctx, dict(clip, theme='dark' if dark else 'light'))
+    style = clip.get('direction','signal')
+    damping = {'signal':.82,'press':.65,'play':.48}.get(style,.68)
+    def _spring(v):
+        return spring(v,damping=damping)
     w,h,u = p.w,p.h,p.u
     L,R = p.left,p.right
     accent = p.accent
-    ink = (43,33,15) if dark else p.bg
-    stock = (236,246,245) if dark else p.ink
+    ink = p.bg
+    stock = p.ink
     duration = max(.01,clip['dur'])
     step = min(max(0,clip.get('stagger',.28)),duration*.38/max(n-1,1))
     last = step*(n-1)
@@ -40,7 +41,7 @@ def cards(ctx, t, clip):
     title_y = top-.103*h
     p.put(clip.get('title',''),.094,L,title_y,(R-L)*.76,p.ink)
     # Fold marks at the head re-open when the last card lands.
-    close = last+speed*1.35
+    close = last+speed*1.16
     tail = max(.01,duration-close)
     for j in range(3):
         a = _spring((t-.07*j*speed)/(.68*speed))
@@ -57,14 +58,17 @@ def cards(ctx, t, clip):
         phase = (t-step*i)/speed
         if phase<=0:
             continue
-        land = _spring(phase)
+        land = spring(phase,mass=1+.32*(i%2),damping=damping)
+        # After the second panel lands, rotate its crease back into the first.
+        rebound = max(0.,t-last-speed*.31)
+        response = math.exp(-rebound*7)*math.sin(17*rebound) if n>1 else 0
         reveal = _step(phase/.56)
         x = L+(0 if stack else pitch*i)
-        y = top+(pitch*i if stack else 0)+ch*.12*(1-land)
+        y = top+(pitch*i if stack else 0)+ch*(.12*(1-land)+.028*response*(-1 if i==0 else 1))
         # The folded edge carries the panel up from a thin crease.
-        end = y+ch*clamp(land)
+        end = y+ch*min(1.025,land)
         a = min(cw,ch)
-        turn = _step(((t-close)/tail-.14*i/max(1,n-1))/.48)
+        turn = _step(((t-close)/tail-.18*(n-1-i)/max(1,n-1))/.49)
         fold = a*(.175+.095*4*turn*(1-turn))*_spring((phase-.07)/.82)
         paper = blend(p.bg,stock if i%2==0 else accent,reveal)
         spot = blend(p.bg,accent if i%2==0 else stock,reveal)
@@ -73,7 +77,7 @@ def cards(ctx, t, clip):
             fill([(x+cw-fold,y),(x+cw,y+fold),(x+cw-fold,y+fold)],spot)
             fill([(x+cw-fold,y+fold),(x+cw,y+fold),(x+cw,y+fold*1.48)],
                  blend(paper,ink,.17))
-        alpha = _step((phase-.31)/.4)
+        alpha = _step((phase-.285)/.36)
         if alpha<=0:
             continue
         color = blend(paper,ink,alpha)
@@ -93,6 +97,9 @@ def cards(ctx, t, clip):
         base = y+(.542 if not stack else .76)*ch
         for j in range(3):
             k = _spring((phase-.29-.115*j)/.78)
+            # A second reading, in reverse order, settles into the footer.
+            beat = _step(((t-close)/tail-.22*(n-1-i)/max(1,n-1)-.057*(2-j))/.35)
+            k *= 1-(.36 if style=='play' else .20)*math.sin(beat*math.pi)**2
             if k<=0:
                 continue
             if icon=='chart':
@@ -111,6 +118,17 @@ def cards(ctx, t, clip):
                   (right,low),(left,low)],color)
             if icon=='table':
                 p.line(left+(right-left)*.42,high,left+(right-left)*.42,low,paper,3)
+        if not stack and style=="play":
+            # A compressed leaf expands from the crease as the bars recoil.
+            radius = side*(.12+.22*math.sin(math.pi*turn)**2)*clamp(land)
+            center = (round(x+.605*cw),round(y+.34*ch))
+            cv2.circle(p.a,center,max(1,round(radius)),spot,-1,cv2.LINE_AA)
+        elif not stack and style=="signal":
+            for j in range(9):
+                xx=x+cw*(.55+j*.026)
+                tick=_step((phase-.45-j*.036)/.47)
+                power=1. if j%4==0 else .45
+                p.line(xx,y+.47*ch,xx,y+(.47-.12*power*tick)*ch,blend(paper,color,.65*tick))
         # A short slash takes the fold colour to the next card.
         if not stack:
             d = .039*a
@@ -120,7 +138,9 @@ def cards(ctx, t, clip):
                 r = _step((phase-.86-j*.085)/.3)
                 p.line(fx-d,fy+j*1.36*d,fx-d+r*d,fy+(j*1.36-r)*d,
                        blend(paper,color,r*.65),2.4)
-    q = _step((t-close)/(.68*tail))
+    q = _step(((t-close)/tail-.28)/.56)
     if q>0:
-        p.line(L,.795*h,L+(R-L)*q,.795*h,accent,2)
+        end = L+(R-L)*q
+        p.line(L,.795*h,end,.795*h,accent,2)
+        cv2.circle(p.a,(round(end),round(.795*h)),max(2,round(.009*u)),accent,-1,cv2.LINE_AA)
     return p.a.astype(np.float32)
