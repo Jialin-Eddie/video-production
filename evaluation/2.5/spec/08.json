@@ -1,0 +1,56 @@
+{
+  "size": [
+    720,
+    720
+  ],
+  "theme": "dark",
+  "fps": 24,
+  "audio": false,
+  "clips": [
+    {
+      "type": "chart",
+      "dur": 6,
+      "title": "每周鸟鸣标注（秒）",
+      "source": "模拟数据",
+      "labels": [
+        "逐段听",
+        "辅助识别"
+      ],
+      "values": [
+        53,
+        18
+      ],
+      "delta_unit": "秒",
+      "explain": "scale",
+      "beats": [
+        0,
+        1.5,
+        3,
+        4.5
+      ],
+      "quantity": 42,
+      "item": "段",
+      "period": "周",
+      "divisor": 60,
+      "result_unit": "分钟",
+      "events": [
+        {
+          "at": 0.0,
+          "sub": "逐段听每段要 53 秒"
+        },
+        {
+          "at": 1.5,
+          "sub": "辅助识别只需 18 秒"
+        },
+        {
+          "at": 3.0,
+          "sub": "每段节省 35 秒"
+        },
+        {
+          "at": 4.5,
+          "sub": "每周标 42 段省 24.5 分钟"
+        }
+      ]
+    }
+  ]
+}

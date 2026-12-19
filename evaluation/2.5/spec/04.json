@@ -1,0 +1,56 @@
+{
+  "size": [
+    540,
+    960
+  ],
+  "theme": "dark",
+  "fps": 24,
+  "audio": false,
+  "clips": [
+    {
+      "type": "chart",
+      "dur": 6,
+      "title": "每日列车排班（分钟）",
+      "source": "模拟数据",
+      "labels": [
+        "手排",
+        "系统"
+      ],
+      "values": [
+        17,
+        8
+      ],
+      "delta_unit": "分钟",
+      "explain": "scale",
+      "beats": [
+        0,
+        1.5,
+        3,
+        4.5
+      ],
+      "quantity": 20,
+      "item": "班",
+      "period": "日",
+      "divisor": 60,
+      "result_unit": "小时",
+      "events": [
+        {
+          "at": 0.0,
+          "sub": "手排一班要 17 分钟"
+        },
+        {
+          "at": 1.5,
+          "sub": "系统排一班用 8 分钟"
+        },
+        {
+          "at": 3.0,
+          "sub": "每班省下 9 分钟"
+        },
+        {
+          "at": 4.5,
+          "sub": "每天排 20 班省 3 小时"
+        }
+      ]
+    }
+  ]
+}

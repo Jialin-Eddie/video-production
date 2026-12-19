@@ -3,7 +3,9 @@ name: video-production
 description: 拆解参考视频的镜头节奏，将中文口播、数据、图表、素材或分镜制作成带字幕的横竖版动效视频。用于财经科普、数据比较、动效包装、批量短片、镜头拆解、视频回归检查和逐句高亮、差距度量、节时换算、利润桥接、图表美化、横竖版重排、数据特写与视觉设计。
 ---
 
-# 视频制作 2.3
+# 视频制作 2.5.1
+
+数据图表先读 [图表设计与两轮选片](references/charts.md)。需要探索设计、优化成片或选优时，按同一脚本生成五支完整候选（含原版），独立评审后做第二轮对照。保留原胜者，记录未解决的缺陷。
 
 在输出工作目录操作，先定位本技能根目录并用绝对路径代入下列变量。禁止在已安装目录内写输出。要求 Python 3.10+、FFmpeg 和 ffprobe、Noto CJK 字体。先运行 `python "$ROOT/check_env.py"`，缺依赖时在当前运行环境安装 `python -m pip install -r "$ROOT/subskills/motionfx/requirements.txt"`。用 MOTIONFX_FONT 指定本地中文字体。自动识别语音另外需要 faster-whisper 和模型。
 

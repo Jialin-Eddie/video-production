@@ -289,6 +289,9 @@ def chart(ctx,t,c):
         strings=[f"{Decimal(str(v)):.{int(c['decimals'])}f}" for v in vals]
         if any(Decimal(s)!=Decimal(str(v)) for s,v in zip(strings,vals)):
             raise ValueError('decimals 会丢失精度')
+    if n>4:
+        from .choices import choose
+        c=choose(c,'rank')
     wide=p.wide and n<=4
     if wide:
         p.put(c.get('title'),.061,L,.227*h,.324*w)
@@ -312,7 +315,7 @@ def chart(ctx,t,c):
             suffix=min(.143*w,ctx.font(int(u*.039)).getlength(unit)+5) if unit else 0
             numwidth=p.put(f'{delta:+f}',.138,L,h*(.53+.018*(1-fade)),.319*w-suffix-.016*u,p.accent,opacity=fade)
             if unit:p.put(unit,.039,L+numwidth+.016*u,h*.55,suffix,p.accent,opacity=fade)
-        else:
+        elif n<=4 or c.get('study')!='revision':
             p.put(label,.038,L,h*.266,w*.435,p.grey,opacity=fade)
             p.put(f'{delta:+f} '+unit,.051,R,h*.266,w*.405,p.accent,'right',fade)
     elif wide:
@@ -323,7 +326,11 @@ def chart(ctx,t,c):
         else:
             p.put(c.get('intro',''),.044,L,h*.45,w*.31,p.grey)
     horizontal=n>4 or (not wide and n>=4 and w<h)
-    (ranked if horizontal else vertical)(p,c,t,vals,labels,focus,fade,prior,strings)
+    draw=ranked if horizontal else vertical
+    if n>4:
+        if c['study']!='original':
+            from .rank25 import ranked as draw
+    draw(p,c,t,vals,labels,focus,fade,prior,strings)
     return p.a.astype(np.float32)
 
 def feature(ctx,t,c):

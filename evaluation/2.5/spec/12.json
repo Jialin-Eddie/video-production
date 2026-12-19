@@ -1,0 +1,56 @@
+{
+  "size": [
+    960,
+    540
+  ],
+  "theme": "light",
+  "fps": 24,
+  "audio": false,
+  "clips": [
+    {
+      "type": "chart",
+      "dur": 6,
+      "title": "每月印版校准（分钟）",
+      "source": "模拟数据",
+      "labels": [
+        "手调",
+        "自动"
+      ],
+      "values": [
+        28,
+        13
+      ],
+      "delta_unit": "分钟",
+      "explain": "scale",
+      "beats": [
+        0,
+        1.5,
+        3,
+        4.5
+      ],
+      "quantity": 38,
+      "item": "块",
+      "period": "月",
+      "divisor": 60,
+      "result_unit": "小时",
+      "events": [
+        {
+          "at": 0.0,
+          "sub": "手调一块版要 28 分钟"
+        },
+        {
+          "at": 1.5,
+          "sub": "自动校准用 13 分钟"
+        },
+        {
+          "at": 3.0,
+          "sub": "每块版省 15 分钟"
+        },
+        {
+          "at": 4.5,
+          "sub": "每月校准 38 块省 9.5 小时"
+        }
+      ]
+    }
+  ]
+}

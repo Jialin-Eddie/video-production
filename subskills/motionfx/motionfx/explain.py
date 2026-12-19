@@ -45,7 +45,14 @@ def scene(ctx,t,c):
         x=p.left+step*i
         p.line(x,y-.008*p.u,x,y+.008*p.u,p.ink,2)
     baton(p,head,y,head,y,p.progress)
-    {'gap':gap,'scale':scale,'bridge':bridge}[c['explain']](p,c)
+    from .choices import choose
+    kind=c['explain']
+    c=choose(c,kind)
+    draw={'gap':gap,'scale':scale,'bridge':bridge}[kind]
+    if kind!='gap' and c['study']!='original':
+        from . import material
+        draw=getattr(material,kind)
+    draw(p,c)
     return p.a.astype(np.float32)
 
 def gap(p,c):
@@ -63,21 +70,37 @@ def gap(p,c):
     lo=(start/tick).to_integral_value(rounding='ROUND_FLOOR')*tick
     hi=(end/tick).to_integral_value(rounding='ROUND_CEILING')*tick
     if hi==lo:lo-=tick;hi+=tick
-    X=lambda j:w*(.32+.415*float((v[j]-lo)/(hi-lo)))
+    style=c['study']
+    full=style in ('combined','creative','revision')
+    near=full or style=='layout'
+    move=full or style=='motion'
+    ink=full or style=='color'
+    marked=full or style=='shape'
+    left,right=(.32,.837) if near else (.32,.735)
+    X=lambda j:w*(left+(right-left)*float((v[j]-lo)/(hi-lo)))
     headline=[names[a]+'作为基准',names[b]+'的读数',names[b]+' 较 '+names[a],names[b]+' 较 '+names[a]][s]
     result=[fmt(v[a])+unit,fmt(v[b])+unit,('+' if delta>0 else '')+fmt(delta)+' '+p.unit,('+' if delta>0 else '')+fmt(delta)+' '+p.unit][s]
     p.put(headline,.050,L,h*.194,.408*w)
     reveal=spring(clamp(p.progress/.82)) if s<3 else 1
-    p.put(result,.072,R,h*(.194+.024*(1-reveal)),.448*w,p.accent,'right')
+    p.put(result,.072,R,h*(.194+.024*(1-reveal)),.448*w,p.accent,'right',0 if full and s==2 and ('？' in c.get('sub','') or '?' in c.get('sub','')) else 1)
     xa,xb=X(a),X(b)
-    for xx,lab in [(w*.32,lo),(w*.735,hi)]:
+    for xx,lab in [(w*left,lo),(w*right,hi)]:
         p.put(fmt(lab)+unit,.034,xx,h*.355,w*.18,p.grey,'center')
         p.line(xx,h*.385,xx,h*.76)
+    if ink and s>=2 and abs(xb-xa)>1:
+        y1,y2=(.386,.76)
+        if style=='revision':
+            y1=.385+.378*min(a,b)/len(v)
+            y2=.385+.378*(max(a,b)+1)/len(v)
+        box(p,xa,h*y1,xa+(xb-xa)*(p.k if s==2 else 1),h*y2,blend(p.bg,p.accent,.12))
     for i,x in enumerate([xa,xb]):
         if i>s:continue
         row=a if i==0 else b
         cy=h*(.385+.378*(row+.5)/len(v))
         k=p.k if i==s else 1
+        if move and i==s:
+            k=ease_io(clamp((p.progress-.16)/.72))
+            if 0<k<1:dot(p,x,cy+(.386*h-cy)*k,.009*u,p.accent)
         # Split guides around the tick-label strip.
         p.line(x,cy,x,cy+(.386*h-cy)*k,p.neutral,1.4)
         if k>.7:
@@ -94,7 +117,11 @@ def gap(p,c):
                 if s==3 or j<=10*p.k:
                     p.line(tx,h*.307,tx,h*(.319 if j==5 else .314),p.accent)
         for x in (xa,target):p.line(x,h*.294,x,h*.318,p.accent,3)
-        if s==3:
+        if marked:
+            for xx in (xa,target):
+                dot(p,xx,.307*h,.013*u,p.accent)
+                dot(p,xx,.307*h,.006*u,p.bg)
+        if s==3 and not full:
             p.put(f'{fmt(v[b])} − {fmt(v[a])} = {fmt(delta)}',.033,w*.5,h*.266,w*.78,p.ink,'center',p.k)
     step=h*.378/len(v)
     for i,num in enumerate(v):
@@ -102,11 +129,24 @@ def gap(p,c):
         k=ease_io(clamp((p.progress-.45*i/len(v))/.55)) if s==0 else 1
         x=X(i)
         col=p.accent if i==b and s else p.ink if i==a else p.grey
-        p.line(w*.32,y,w*.735,y,p.hair)
-        p.put(names[i],min(.046,step*.63/u),L,y,w*.232,col)
-        p.put(fmt(num)+unit,min(.046,step*.63/u),R,y,w*.168,col,'right',k)
+        if ink and (i==a if s==0 else i==b):col=p.accent
+        p.line(w*left,y,w*right,y,p.hair)
+        if near:
+            size=min((.060 if style=="revision" else .052) if i in (a,b) else .045,step*.61/u)
+            p.put(names[i],size,left*w-.035*w,y,.214*w,col,'right')
+            side=1 if x<.63*w else -1
+            tx=x+side*.034*w
+            width=min(.215*w,R-tx if side==1 else tx-left*w)
+            if style=='creative' and i in (a,b) and (s or i==a):
+                box(p,tx, y-step*.39,tx+side*width,y+step*.39,col)
+                p.put(fmt(num)+unit,size,tx+side*width/2,y,width*.93,p.bg,'center',k)
+            else:
+                p.put(fmt(num)+unit,size,tx,y,width,col,'left' if side==1 else 'right',k)
+        else:
+            p.put(names[i],min(.046,step*.63/u),L,y,w*.232,col)
+            p.put(fmt(num)+unit,min(.046,step*.63/u),R,y,w*.168,col,'right',k)
         if i==a or (i==b and s):
-            if s==3:
+            if s==3 and not near:
                 p.line(.32*w,y,x,y,blend(p.hair,col,.35*p.k),2)
             dot(p,x,y,u*.017*k,col);dot(p,x,y,u*.008*k,p.bg)
         else:dot(p,x,y,.009*u*k,p.neutral)

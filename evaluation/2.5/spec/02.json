@@ -1,0 +1,60 @@
+{
+  "size": [
+    540,
+    960
+  ],
+  "theme": "light",
+  "fps": 24,
+  "audio": false,
+  "clips": [
+    {
+      "type": "chart",
+      "dur": 6,
+      "title": "每株结瓜数（个）",
+      "source": "模拟数据",
+      "labels": [
+        "青玉",
+        "翠星",
+        "夏绿",
+        "银霜",
+        "碧波",
+        "晨露"
+      ],
+      "values": [
+        31,
+        28,
+        24,
+        22,
+        19,
+        15
+      ],
+      "delta_unit": "个",
+      "events": [
+        {
+          "at": 0.0,
+          "sub": "六个品种按单株产量排",
+          "focus": null,
+          "compare": null
+        },
+        {
+          "at": 1.5,
+          "sub": "翠星每株结 28 个",
+          "focus": 1,
+          "compare": null
+        },
+        {
+          "at": 3.0,
+          "sub": "青玉每株结 31 个",
+          "focus": 0,
+          "compare": 1
+        },
+        {
+          "at": 4.5,
+          "sub": "青玉比翠星多 3 个",
+          "focus": 0,
+          "compare": 1
+        }
+      ]
+    }
+  ]
+}

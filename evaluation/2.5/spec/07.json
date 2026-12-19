@@ -1,0 +1,64 @@
+{
+  "size": [
+    960,
+    540
+  ],
+  "theme": "dark",
+  "fps": 24,
+  "audio": false,
+  "clips": [
+    {
+      "type": "chart",
+      "dur": 6,
+      "title": "轴径偏差（微米）",
+      "source": "模拟数据",
+      "labels": [
+        "甲轴",
+        "乙轴",
+        "丙轴",
+        "丁轴",
+        "戊轴",
+        "己轴",
+        "庚轴",
+        "辛轴"
+      ],
+      "values": [
+        12,
+        8,
+        5,
+        2,
+        -1,
+        -3,
+        -7,
+        -9
+      ],
+      "delta_unit": "微米",
+      "events": [
+        {
+          "at": 0.0,
+          "sub": "正值表示直径偏大",
+          "focus": null,
+          "compare": null
+        },
+        {
+          "at": 1.5,
+          "sub": "辛轴比标准小 9 微米",
+          "focus": 7,
+          "compare": null
+        },
+        {
+          "at": 3.0,
+          "sub": "甲轴比标准大 12 微米",
+          "focus": 0,
+          "compare": 7
+        },
+        {
+          "at": 4.5,
+          "sub": "两轴直径相差 21 微米",
+          "focus": 0,
+          "compare": 7
+        }
+      ]
+    }
+  ]
+}

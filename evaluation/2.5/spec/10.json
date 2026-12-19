@@ -1,0 +1,58 @@
+{
+  "size": [
+    720,
+    720
+  ],
+  "theme": "light",
+  "fps": 24,
+  "audio": false,
+  "clips": [
+    {
+      "type": "chart",
+      "dur": 6,
+      "title": "样地蝴蝶种数（种）",
+      "source": "模拟数据",
+      "labels": [
+        "溪谷",
+        "林缘",
+        "草坡",
+        "湖畔",
+        "石滩"
+      ],
+      "values": [
+        37,
+        33,
+        29,
+        26,
+        18
+      ],
+      "delta_unit": "种",
+      "events": [
+        {
+          "at": 0.0,
+          "sub": "五块样地各调查一天",
+          "focus": null,
+          "compare": null
+        },
+        {
+          "at": 1.5,
+          "sub": "草坡记录到 29 种",
+          "focus": 2,
+          "compare": null
+        },
+        {
+          "at": 3.0,
+          "sub": "溪谷记录到 37 种",
+          "focus": 0,
+          "compare": 2
+        },
+        {
+          "at": 4.5,
+          "sub": "溪谷比草坡多 8 种",
+          "focus": 0,
+          "compare": 2
+        }
+      ]
+    }
+  ]
+}
